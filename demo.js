@@ -101,6 +101,8 @@ function compact(s,max=500){
   return typeof s==="string"?s.replace(/\s+/g," ").trim().slice(0,max):"";
 }
 function callVariables(name,listingUrl,data){
+  // Retain full name for lead records; speak only the given first name.
+  const firstName=compact(name,90).split(/\s+/u)[0]||"there";
   const property=data?.property||{};
   const agency=data?.agency||{};
   const research=data?.localResearch||{};
@@ -121,7 +123,7 @@ function callVariables(name,listingUrl,data){
   ].join("\n").slice(0,3400);
   return {
     company_name:"Leadcentral",
-    buyer_name:name,
+    buyer_name:firstName,
     customer_name:name,
     property_title:compact(property.title,140)||"the property listing you shared",
     property_location:compact(property.location,140)||"location not verified",

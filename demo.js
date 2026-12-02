@@ -222,6 +222,11 @@ async function startVoice(){
     voiceStatus("Connecting to Sarah…");
     const session=await voiceSdk.startSession({
       agentId:AGENT_ID,
+      // Force the supported WebSocket transport for accurate browser-origin
+      // validation. The default voice transport is WebRTC; those token
+      // requests may be handled differently by ElevenLabs origin checks.
+      // Keep ElevenLabs' domain allowlist and "Fail when Origin is missing" ON.
+      connectionType:"websocket",
       dynamicVariables:voiceVariables,
       onConnect:()=>{
         if(attempt!==activeAttempt)return;

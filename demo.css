@@ -12,3 +12,6 @@
 .demo-voice-card .demo-widget-diagnostic{margin:0 auto!important;max-width:400px;line-height:1.55!important}
 .widget-mount{min-height:0;padding:0}
 .widget-mount elevenlabs-convai{--elevenlabs-convai-widget-width:min(430px,calc(100vw - 28px))}
+
+/* Native on-page voice controls using the ElevenLabs JavaScript client. */
+.demo-voice-launch{padding-block:1.75rem 1.25rem}.demo-voice-orb{display:block}.demo-start-voice{min-width:min(100%,290px)}.demo-start-voice:disabled{opacity:.55}.demo-widget-diagnostic{min-height:2.5rem;text-align:center;max-width:380px}

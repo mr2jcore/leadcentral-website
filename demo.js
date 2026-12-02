@@ -147,20 +147,34 @@ function addWidget(name,listingUrl,data){
   // "Hi {{buyer_name}}, I'm Sarah from Leadcentral. I have your listing for
   // {{property_title}}. Is now a good time to explore it together?"
   mount.append(widget);
-  // A missing third-party script or a non-public ElevenLabs agent can leave
-  // this box blank. Surface actionable diagnostics rather than a silent void.
   const diagnostic=$("widgetDiagnostic");
-  diagnostic.textContent="Loading Sarah's voice controls…";
-  window.setTimeout(()=>{
+  const launch=$("startSarah");
+  diagnostic.textContent="Connecting the browser voice controls…";
+  diagnostic.className="demo-widget-diagnostic";
+  launch.disabled=true;
+  const ready=()=>{
     if(!widget.isConnected)return;
-    if(!window.customElements.get("elevenlabs-convai")){
-      diagnostic.textContent="The voice controls could not load. Disable content-blocking for this page, refresh, or check your network connection.";
-      diagnostic.className="demo-widget-diagnostic demo-error";
-    }else{
-      diagnostic.textContent="If the Start conversation button is missing, verify that Sarah's web widget is public (authentication disabled), leadcentral.com is on the allowed domains list, and ElevenLabs credits are available.";
-      diagnostic.className="demo-widget-diagnostic";
-    }
-  },8000);
+    launch.disabled=false;
+    diagnostic.textContent="Ready. Start with the button here, or use the ElevenLabs phone launcher at the bottom-right of your screen.";
+  };
+  if(window.customElements.get("elevenlabs-convai")){
+    ready();
+  }else{
+    window.customElements.whenDefined("elevenlabs-convai").then(ready);
+  }
+  window.setTimeout(()=>{
+    if(!widget.isConnected || window.customElements.get("elevenlabs-convai"))return;
+    diagnostic.textContent="The ElevenLabs widget script did not load. Try disabling browser content-blocking for this site and reloading.";
+    diagnostic.className="demo-widget-diagnostic demo-error";
+  },9000);
+  widget.addEventListener("conversationStarted",()=>{
+    launch.disabled=true;
+    diagnostic.textContent="Conversation started — speak naturally to Sarah.";
+  });
+  widget.addEventListener("conversationEnded",()=>{
+    launch.disabled=false;
+    diagnostic.textContent="Conversation ended. You can start another demonstration.";
+  });
   lastBriefing=vars.research_context;
   $("briefingText").textContent=lastBriefing;
 }
@@ -217,6 +231,30 @@ form.addEventListener("submit",async event=>{
     button.disabled=false;button.textContent="Prepare my voice demo →";
     output.scrollIntoView({behavior:"smooth",block:"start"});
   }
+});
+$("startSarah").addEventListener("click",async()=>{
+  const widget=$("widgetMount").querySelector("elevenlabs-convai");
+  const diagnostic=$("widgetDiagnostic");
+  if(!widget || !window.customElements.get("elevenlabs-convai")){
+    diagnostic.textContent="Sarah's widget is still loading. Check browser content-blocking if it doesn't appear.";
+    return;
+  }
+  if(typeof widget.startConversation==="function"){
+    try{
+      $("startSarah").disabled=true;
+      diagnostic.textContent="Opening microphone conversation…";
+      await widget.startConversation();
+      // Some widget versions expose no lifecycle event; permit a retry.
+      window.setTimeout(()=>{$("startSarah").disabled=false;},12000);
+      return;
+    }catch(error){
+      $("startSarah").disabled=false;
+      diagnostic.textContent="Could not start the conversation. Check microphone permissions, agent availability and ElevenLabs credits.";
+      diagnostic.className="demo-widget-diagnostic demo-error";
+      return;
+    }
+  }
+  diagnostic.textContent="Please open Sarah's floating phone launcher in the lower-right corner of your browser. This widget version does not support starting directly from the page button.";
 });
 $("demoListing").addEventListener("input",()=>{$("demoListing").setCustomValidity("");});
 $("copyBriefing").addEventListener("click",async()=>{

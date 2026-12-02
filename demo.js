@@ -43,6 +43,7 @@ function displayResult(data,listingUrl){
   if(!data){
     info(prop,"Your listing","Property information could not be independently retrieved.");
     const p=element("p");p.append(safeLink(listingUrl,"Open the original listing"));prop.append(p);
+    $("galleryLink").replaceChildren();
     info(agency,"Agency","Agency website research was unavailable.");
     info(market,"Local research","No independently verified local market information is available.");
     return;
@@ -67,9 +68,7 @@ function displayResult(data,listingUrl){
       images.append(img);
     }catch{}
   }
-  const gallery=element("p",null,"demo-gallery-link");
-  gallery.append(safeLink(listingUrl,"View property photos on the agency website"));
-  images.after(gallery);
+  $("galleryLink").replaceChildren(safeLink(listingUrl,"View property photos on the agency website"));
   info(agency,"Agency name",data.agency?.name||data.agency?.domain||"Unknown");
   info(agency,"Public agency information",data.agency?.description?summaryText(data.agency.description,350):"No usable overview found.");
   list(agency,data.agency?.highlights?.slice(0,3));

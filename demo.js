@@ -157,28 +157,53 @@ function prepareVoice(name,listingUrl,data){
   voiceStatus("Your property is prepared. Press Start speaking with Sarah to allow microphone access.");
 }
 function voiceError(error){
-  const raw=typeof error==="string"?error:error?.message||"Unknown error";
-  if(/quota|credit|balance|usage|limit|payment|subscription/i.test(raw))
-    return "ElevenLabs could not start the call; you may have reached your usage limit. Check your ElevenLabs credits. ("+raw.slice(0,170)+")";
+  const raw=typeof error==="string" ? error :
+    [error?.message,error?.error?.message,error?.detail,error?.reason,error?.code]
+      .filter(x=>typeof x==="string"||typeof x==="number").join(" — ")||"Unknown error";
+  if(/quota|credit|balance|usage|limit|payment|subscription|exceeded/i.test(raw))
+    return "ElevenLabs reports a possible quota or account limit: "+raw.slice(0,200)+". Check your ElevenLabs usage and the agent's daily call limit.";
   if(/notallowederror|permission|denied|microphone|notfounderror/i.test(raw))
-    return "Microphone access was denied or unavailable. Allow microphone access for leadcentral.com and retry.";
+    return "Microphone access was denied or unavailable. Allow microphone access for leadcentral.com and retry. Details: "+raw.slice(0,150);
   if(/module|fetch|network|load|cors|import/i.test(raw))
-    return "The voice client could not load or connect. Check your connection and any browser content-blocking. ("+raw.slice(0,170)+")";
-  return "Could not start Sarah: "+raw.slice(0,250);
+    return "The voice client could not load or connect. Check your connection and any browser content-blocking. Details: "+raw.slice(0,170);
+  return raw.slice(0,240);
 }
+function disconnectInfo(details){
+  const reason=typeof details==="string"?details:details?.reason;
+  const closeCode=details?.closeCode??details?.code;
+  const closeReason=typeof details?.closeReason==="string"?details.closeReason:
+    typeof details?.message==="string"?details.message:"";
+  let prefix;
+  if(reason==="user")prefix="The conversation was ended by the browser or a user action.";
+  else if(reason==="agent")prefix="ElevenLabs or Sarah ended this session.";
+  else if(reason==="error")prefix="ElevenLabs closed this connection with an error.";
+  else prefix="ElevenLabs disconnected this session.";
+  const metadata=[
+    closeCode!=null?"close code "+String(closeCode).slice(0,12):"",
+    closeReason?closeReason.slice(0,210):"",
+  ].filter(Boolean).join(" — ");
+  return prefix+(metadata?" Details: "+metadata:"");
+}
+let activeAttempt=0;
 async function stopVoice(){
+  // Invalidate prior listeners, so a late callback cannot overwrite the next attempt.
+  activeAttempt++;
   const session=voiceSession;
   voiceSession=null;
   try{
     if(session)await session.endSession();
-    voiceStatus("Conversation ended. You can start another demonstration.");
+    voiceStatus("Conversation ended by you. You can start another demonstration.");
   }catch(error){
-    voiceStatus("The connection reported a problem: "+voiceError(error),true);
+    voiceStatus("There was a problem closing the connection: "+voiceError(error),true);
   }finally{voiceButton(false);}
 }
 async function startVoice(){
   if(!voiceVariables||voiceStarting)return;
   if(voiceSession){await stopVoice();return;}
+  const attempt=++activeAttempt;
+  let disconnectedDuringSetup=false;
+  let connectionError="";
+  let hasConnected=false;
   voiceStarting=true;
   voiceButton(false);
   voiceStatus("Loading the voice engine…");
@@ -198,27 +223,50 @@ async function startVoice(){
     const session=await voiceSdk.startSession({
       agentId:AGENT_ID,
       dynamicVariables:voiceVariables,
-      onConnect:()=>voiceStatus("Connected — Sarah can hear you. Speak naturally."),
-      onDisconnect:()=>{
+      onConnect:()=>{
+        if(attempt!==activeAttempt)return;
+        hasConnected=true;
+        voiceStatus("Connected — Sarah can hear you. Speak naturally.");
+      },
+      onDisconnect:details=>{
+        if(attempt!==activeAttempt)return;
+        disconnectedDuringSetup=true;
         voiceSession=null;
         voiceStarting=false;
         voiceButton(false);
-        voiceStatus("Disconnected. You can start another demonstration.");
+        const reason=disconnectInfo(details);
+        voiceStatus(connectionError?"Connection failed: "+connectionError+" "+reason:
+          reason+" Check ElevenLabs → Conversations → the latest attempt for its reported failure reason.",true);
       },
       onModeChange:mode=>{
+        if(attempt!==activeAttempt||disconnectedDuringSetup)return;
         if(mode?.mode==="speaking")voiceStatus("Sarah is speaking…");
         else if(mode?.mode==="listening")voiceStatus("Sarah is listening…");
       },
-      onError:error=>voiceStatus(voiceError(error),true),
+      onError:error=>{
+        if(attempt!==activeAttempt)return;
+        connectionError=voiceError(error);
+        voiceStatus("ElevenLabs error: "+connectionError,true);
+      },
     });
+    if(attempt!==activeAttempt||disconnectedDuringSetup){
+      // A server-side rejection can occur before startSession resolves.
+      // Never show a rejected session as successfully connected.
+      try{await session.endSession();}catch{}
+      return;
+    }
     voiceSession=session;
-    voiceStatus("Connected — speak to Sarah now. Select End conversation when finished.");
+    if(!hasConnected)voiceStatus("Session opened — waiting for Sarah to connect…");
+    else voiceStatus("Connected — speak to Sarah now. Select End conversation when finished.");
   }catch(error){
+    if(attempt!==activeAttempt)return;
     voiceSession=null;
-    voiceStatus(voiceError(error),true);
+    voiceStatus("Connection failed: "+voiceError(error),true);
   }finally{
-    voiceStarting=false;
-    voiceButton(Boolean(voiceSession));
+    if(attempt===activeAttempt){
+      voiceStarting=false;
+      voiceButton(Boolean(voiceSession));
+    }
   }
 }
 function showState(message,warning=false){

@@ -142,11 +142,10 @@ function addWidget(name,listingUrl,data){
   widget.setAttribute("end-call-text","End conversation");
   widget.setAttribute("action-text","Talk to Sarah");
   widget.setAttribute("dynamic-variables",JSON.stringify(vars));
-  // Requires the first-message override to be permitted in ElevenLabs Agent Settings.
-  // If it is disabled, Sarah's published greeting is used instead.
-  widget.setAttribute("override-first-message",
-    "Hi "+name+", I'm Sarah, Leadcentral's AI property assistant. I have your listing for "+
-    vars.property_title+". Is now a good time to explore it together?");
+  // No first-message override: ElevenLabs Free plan does not permit it.
+  // Set Sarah's published First message to a template using dynamic variables:
+  // "Hi {{buyer_name}}, I'm Sarah from Leadcentral. I have your listing for
+  // {{property_title}}. Is now a good time to explore it together?"
   mount.append(widget);
   // A missing third-party script or a non-public ElevenLabs agent can leave
   // this box blank. Surface actionable diagnostics rather than a silent void.

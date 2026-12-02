@@ -1,8 +1,17 @@
 // Cloudflare Pages Function: bounded research of public property listing pages.
 // No name, email or phone data is accepted or persisted here.
-// Before production launch: enable Turnstile/WAF rate limits and privacy notices.
+// Pilot restricts outbound fetches to an explicit agency-host allowlist to prevent SSRF.\n// Before broad public use, add Turnstile/WAF rate limits, privacy and crawling policy checks.
 const MAX_HTML_BYTES = 750_000;
-const MAX_TEXT = 12_000;
+const DEFAULT_HOSTS="marbellaco.com,www.marbellaco.com";
+function allowlisted(hostname, env){
+  const allowed=String(env.PILOT_ALLOWED_HOSTS||DEFAULT_HOSTS).toLowerCase().split(",").map(x=>x.trim()).filter(Boolean);
+  return allowed.includes(hostname.toLowerCase());
+}
+async function propertyCacheKey(url){
+  const bytes=new TextEncoder().encode(url);
+  const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+  return new Request("https://leadcentral.com/__research_cache/"+Array.from(digest).map(x=>x.toString(16).padStart(2,"0")).join(""));
+}
 const HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const no = (error, status = 400) => new Response(JSON.stringify({ error }), { status, headers: HEADERS });
 const text = value => typeof value === "string" ? value.replace(/\s+/g," ").trim().slice(0, 3000) : "";
@@ -213,7 +222,16 @@ export async function onRequestPost({request,env}) {
     const input=JSON.parse(raw);
     if(typeof input.listingUrl!=="string") return no("Provide a property listing URL.");
     const listingUrl=publicUrl(input.listingUrl);
+    if(!allowlisted(listingUrl.hostname,env)) return no("Public listing research is currently in a limited pilot for supported agency websites. You can still speak with Sarah using the listing link.",403);
     const homeUrl=publicUrl(listingUrl.origin + "/");
+    const cache=(typeof caches!=="undefined"&&caches.default)?caches.default:null;
+    const cacheKey=cache?await propertyCacheKey(listingUrl.href):null;
+    if(cache){
+      try{
+        const hit=await cache.match(cacheKey);
+        if(hit)return new Response(hit.body,{headers:HEADERS});
+      }catch{}
+    }
     const warnings=[];
     try {
       const robots=await fetch(listingUrl.origin+"/robots.txt",{redirect:"manual",signal:AbortSignal.timeout(4000)});
@@ -253,7 +271,13 @@ export async function onRequestPost({request,env}) {
     const localResearch=await getMarketSources(env.BRAVE_SEARCH_API_KEY,property.location);
     localResearch.location=property.location;
     const agentBriefing=makeBriefing({url:listingUrl.href,property,agency,localResearch});
-    return new Response(JSON.stringify({property,agency,localResearch,warnings,agentBriefing}),{headers:HEADERS});
+    const payload=JSON.stringify({property,agency,localResearch,warnings,agentBriefing});
+    if(cache){
+      try{
+        await cache.put(cacheKey,new Response(payload,{headers:{"content-type":"application/json","cache-control":"public,max-age=1800"}}));
+      }catch{}
+    }
+    return new Response(payload,{headers:HEADERS});
   } catch(error) {
     return no(error.message || "Could not prepare this listing.",422);
   }

@@ -14,7 +14,38 @@ async function propertyCacheKey(url){
 }
 const HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const no = (error, status = 400) => new Response(JSON.stringify({ error }), { status, headers: HEADERS });
-const text = value => typeof value === "string" ? value.replace(/\s+/g," ").trim().slice(0, 3000) : "";
+// Public metadata sometimes carries double-encoded HTML entities (e.g. &amp; or &#xA;).
+// Decode only textual entities; never interpret extracted website text as HTML.
+function decodeTextEntities(raw) {
+  const named = {amp:"&",nbsp:" ",quot:'"',apos:"'",lt:"<",gt:">",rsquo:"’",lsquo:"‘",rdquo:"”",ldquo:"“",hellip:"…",ndash:"–",mdash:"—",euro:"€",pound:"£"};
+  let out=raw;
+  for(let i=0;i<3;i++){
+    const next=out.replace(/&(?:#x([a-f0-9]+)|#([0-9]+)|([a-z]+));/gi,(m,hex,dec,key)=>{
+      if(hex||dec){
+        const code=Number.parseInt(hex||dec,hex?16:10);
+        return code>0&&code<=0x10ffff&&!(code>=0xd800&&code<=0xdfff)?String.fromCodePoint(code):" ";
+      }
+      return named[key.toLowerCase()]??m;
+    });
+    if(next===out)break;
+    out=next;
+  }
+  return out;
+}
+const text = value => typeof value === "string" ? decodeTextEntities(value).replace(/\s+/g," ").trim().slice(0,3000) : "";
+function possibleLocationFromTitle(title){
+  const match=title.match(/\bfor (?:sale|rent) in\s+([^|,–—]{3,80})/iu);
+  if(!match)return "";
+  const guess=match[1].replace(/\s+(?:MC|REF|MLS|ID)[-_]?\d+.*$/i,"").replace(/\s+[0-9].*$/,"").trim();
+  return /[\p{L}]/u.test(guess)&&guess.length<=60?guess:"";
+}
+function isPropertyPhoto(image){
+  const alt=(image.alt||"").toLowerCase();
+  const url=(image.url||"").toLowerCase();
+  if(/logo|favicon|brandmark|icon|sprite|placeholder|avatar|flag|badge|trustpilot|whatsapp|facebook|instagram/.test(url))return false;
+  if(/logo|agency logo|profile|advert|banner|cookie|facebook|instagram/.test(alt))return false;
+  return true;
+}
 
 function publicUrl(raw) {
   let u;
@@ -156,8 +187,9 @@ async function parseHtml(html, base) {
   for(const raw of data.scripts.slice(0,8)) extractJsonLd(data,raw,base);
   data.title = data.title || data.structuredName || text(data.pageTitle);
   data.description = data.description || data.structuredDescription;
-  data.highlights=data.highlights.filter(t=>t!==data.description && t!==data.title).slice(0,9);
-  data.images=data.images.filter((img,i,all)=>all.findIndex(x=>x.url===img.url)===i).slice(0,8);
+  data.highlights=data.highlights.filter(t=>t!==data.description && t!==data.title &&
+    !/fill in this form|we will get back to you|contact us|looking for the best|let us know what you are looking for/i.test(t)).slice(0,7);
+  data.images=data.images.filter((img,i,all)=>isPropertyPhoto(img) && all.findIndex(x=>x.url===img.url)===i).slice(0,8);
   delete data.scripts;
   return data;
 }
@@ -225,7 +257,7 @@ export async function onRequestPost({request,env}) {
     if(!allowlisted(listingUrl.hostname,env)) return no("Public listing research is currently in a limited pilot for supported agency websites. You can still speak with Sarah using the listing link.",403);
     const homeUrl=publicUrl(listingUrl.origin + "/");
     const cache=(typeof caches!=="undefined"&&caches.default)?caches.default:null;
-    const cacheKey=cache?await propertyCacheKey(listingUrl.href):null;
+    const cacheKey=cache?await propertyCacheKey(listingUrl.href+"|parser-v2"):null;
     if(cache){
       try{
         const hit=await cache.match(cacheKey);
@@ -246,7 +278,8 @@ export async function onRequestPost({request,env}) {
       title:listing.title.slice(0,240),
       description:listing.description.slice(0,1200),
       highlights:listing.highlights.slice(0,7),
-      location:listing.location,
+      location:listing.location || possibleLocationFromTitle(listing.title),
+      locationSource:listing.location ? "Site metadata" : possibleLocationFromTitle(listing.title) ? "Inferred from listing title — not independently verified" : "Unavailable",
       images:listing.images
     };
     let agency={name:listing.siteName || listingUrl.hostname,domain:listingUrl.hostname,

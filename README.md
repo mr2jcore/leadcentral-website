@@ -72,3 +72,5 @@ Further restrictions:
 - GitHub Issue #3 — name personalization in WhatsApp permission requests + voice
 - https://elevenlabs.io/docs/eleven-agents/customization/widget
 - https://developers.cloudflare.com/pages/configuration/serving-pages/
+
+<!-- Cloudflare Pages production redeploy trigger: 2026-12-02; /demo browser voice -->

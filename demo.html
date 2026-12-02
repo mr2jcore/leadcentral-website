@@ -7,9 +7,9 @@
   <link rel="canonical" href="https://leadcentral.com/demo">
   <title>Try the AI property demo | Leadcentral</title>
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/demo.css">
-  <script defer src="/demo.js"></script>
-  <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+  <link rel="stylesheet" href="/demo.css?v=20261202-sdk1">
+  <script defer src="/demo.js?v=20261202-sdk1"></script>
+  
 </head>
 <body>
 <header>
@@ -94,13 +94,13 @@
       <section class="panel demo-voice-card" aria-labelledby="voiceTitle">
         <div class="demo-number">03 / SPEAK TO SARAH</div>
         <h3 id="voiceTitle">Your browser conversation</h3>
-        <p id="voiceIntro">Press <strong>Start speaking with Sarah</strong> below and allow microphone access. If the ElevenLabs floating launcher appears in the lower-right corner, you can also use that.</p>
+        <p id="voiceIntro">Click <strong>Start speaking with Sarah</strong> below and allow microphone access. Your conversation will start directly in this browser.</p>
         <div class="demo-voice-launch">
           <div class="demo-voice-orb" aria-hidden="true"><div></div></div>
           <button type="button" class="primary demo-start-voice" id="startSarah" disabled>Start speaking with Sarah</button>
-          <p id="widgetDiagnostic" class="demo-widget-diagnostic" role="status" aria-live="polite">Prepare your property before starting a voice conversation.</p>
+          <p id="widgetDiagnostic" class="demo-widget-diagnostic" role="status" aria-live="polite">Preparing browser voice controls…</p>
         </div>
-        <div id="widgetMount" class="widget-mount" aria-label="ElevenLabs browser voice conversation"></div>
+        
         <p class="demo-voice-footnote">Speak naturally. Challenge Sarah on the listing, budget, location or timing. End the conversation whenever you like.</p>
         <details class="demo-brief-details"><summary>Show the research passed to Sarah</summary><pre id="briefingText"></pre><button type="button" class="outline" id="copyBriefing">Copy research notes</button></details>
       </section>

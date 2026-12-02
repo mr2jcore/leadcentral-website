@@ -1,55 +1,107 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Preview a property-specific AI buyer qualification call using one of your agency's listings.">
-<title>Live property demo | Leadcentral</title>
-<link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/demo.css">
-<script defer src="/demo.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try Leadcentral's real estate AI buyer conversation in your browser using one of your agency's listings.">
+  <link rel="canonical" href="https://leadcentral.com/demo">
+  <title>Try the AI property demo | Leadcentral</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/demo.css">
+  <script defer src="/demo.js"></script>
+  <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
 </head>
 <body>
-<header><div class="wrap bar"><a class="brand" href="/"><i aria-hidden="true"></i>Leadcentral</a><nav aria-label="Main"><a href="/">Home</a><a href="/#process">How it works</a><a href="/#agency">Agency</a></nav><a class="outline" href="/">Back to website</a></div></header>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Leadcentral home"><i aria-hidden="true"></i>Leadcentral</a>
+    <nav aria-label="Main"><a href="/#process">How it works</a><a href="/#agency">For agencies</a></nav>
+    <a class="outline" href="/">Back to website</a>
+  </div>
+</header>
 <main class="demo-page">
-<section class="demo-heading wrap">
-<p class="eyebrow"><span class="dash"></span> FOR REAL ESTATE AGENCIES</p>
-<h1>Put your own listing to the test.</h1>
-<p class="demo-intro">Choose a property you know well. We'll prepare an AI buyer conversation using the listing, its photographs, your agency's website and sourced local context.</p>
-<p class="demo-stage"><strong>Preview mode:</strong> listing preparation is available for testing. WhatsApp calling will be enabled after our business number and voice integration are approved.</p>
-</section>
-<section class="wrap demo-two-col" aria-label="Prepare a property demo">
-<div class="panel demo-form-panel">
-<h2>Your property. Four details.</h2>
-<p>You're the agency owner or manager testing the experience as a prospective buyer.</p>
-<form id="demoForm">
-<label for="demoName">Your name<input id="demoName" name="name" autocomplete="name" required maxlength="120" placeholder="Alex"></label>
-<label for="demoEmail">Work email<input id="demoEmail" name="email" autocomplete="email" type="email" required maxlength="254" placeholder="alex@agency.com"></label>
-<label for="demoPhone">WhatsApp number<input id="demoPhone" name="phone" type="tel" autocomplete="tel" required maxlength="30" placeholder="+34 600 000 000"></label>
-<label for="demoListing">Your property listing URL<input id="demoListing" name="listing" type="url" inputmode="url" required maxlength="2000" placeholder="https://your-agency.com/property/..."></label>
-<button class="primary demo-submit" id="prepareBtn" type="submit">Prepare my buyer demo</button>
-<p class="demo-privacy">This preview sends only the listing URL to our server to retrieve public property information. Your name, email and phone remain in this browser tab until a separate, consent-based call or lead-submission process is enabled. We do not call you from this form.</p>
-</form>
-</div>
-<div class="demo-steps">
-<p class="eyebrow"> WHAT HAPPENS BEHIND THE SCENES</p>
-<ol>
-<li><strong>Understand your property</strong><span>Gather publicly available listing text, structured details and image references.</span></li>
-<li><strong>Understand your agency</strong><span>Review the site's home page and an identifiable About page when available.</span></li>
-<li><strong>Check the local context</strong><span>Find sources about local housing conditions and buyer considerations. Unverified claims aren't presented as facts.</span></li>
-<li><strong>Prepare Sarah, our AI caller</strong><span>Turn the findings into an opening-call briefing, referenced to the sources.</span></li>
-</ol>
-<div class="demo-note"><strong>Designed to be credible.</strong> An agent should recognize the property and have a relevant conversation, not recite generic sales questions.</div>
-</div>
-</section>
-<section id="demoOutput" class="wrap demo-output" hidden aria-live="polite">
-<div class="demo-output-heading"><div><p class="eyebrow"> RESEARCH PREVIEW</p><h2>What Sarah can know before the call</h2></div><button class="outline" id="copyBriefing" type="button">Copy agent briefing</button></div>
-<p id="demoStatus" role="status"></p>
-<div class="demo-results-grid"><article class="panel"><h3>The property</h3><div id="propertyInfo"></div><div id="propertyImages" class="demo-images"></div></article>
-<article class="panel"><h3>The agency</h3><div id="agencyInfo"></div></article></div>
-<article class="panel demo-market"><h3>Local market & buyer considerations</h3><div id="marketInfo"></div></article>
-<article class="panel demo-brief"><h3>Call briefing for Sarah</h3><p class="demo-muted">This is preparation context, not yet a WhatsApp call.</p><pre id="briefingText"></pre></article>
-</section>
-<footer><div class="wrap bar"><a class="brand" href="/"><i aria-hidden="true"></i>Leadcentral</a><a href="/">Back to homepage</a></div></footer>
+  <section class="demo-hero wrap">
+    <div class="demo-hero-left">
+      <p class="eyebrow"><span class="dash"></span> INTERACTIVE AI BUYER DEMONSTRATION</p>
+      <h1>Give Sarah a listing.<br><em>Then put her to the test.</em></h1>
+      <p class="demo-lede">You're the estate agency owner. Pick a property you know well, then play the buyer. See how a property-aware AI assistant handles a real conversation—right here in your browser.</p>
+      <div class="demo-hero-points">
+        <span><b>01</b> Choose your property</span><span><b>02</b> Prepare the briefing</span><span><b>03</b> Speak to Sarah</span>
+      </div>
+    </div>
+    <aside class="demo-orb-card" aria-label="Meet Sarah">
+      <div class="demo-orb" aria-hidden="true"><div class="demo-orb-inner"></div></div>
+      <p class="demo-orb-kicker">MEET SARAH</p>
+      <h2>Your AI buyer specialist</h2>
+      <p>A natural voice conversation, tailored to the property you choose. No WhatsApp or phone number required.</p>
+      <div class="demo-browser-pill"><span aria-hidden="true"></span> Browser voice demo</div>
+    </aside>
+  </section>
+  <section class="demo-main wrap" aria-label="Prepare your demo">
+    <div class="panel demo-panel">
+      <div class="demo-number">01 / SET UP</div>
+      <h2>Choose a listing you know inside out.</h2>
+      <p class="demo-helper">Three quick details. You'll speak to Sarah as if you were a prospective buyer.</p>
+      <form id="demoForm" novalidate>
+        <div class="demo-fields">
+          <label for="demoName">Your name
+            <input id="demoName" name="name" autocomplete="name" maxlength="120" required placeholder="Alex">
+          </label>
+          <label for="demoEmail">Work email
+            <input id="demoEmail" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="alex@your-agency.com">
+          </label>
+          <label for="demoListing">Your property listing URL
+            <input id="demoListing" name="listing" type="url" inputmode="url" maxlength="2000" required placeholder="https://your-agency.com/property/...">
+          </label>
+        </div>
+        <label class="demo-consent" for="demoConsent">
+          <input type="checkbox" id="demoConsent" required>
+          <span>I agree to start an AI voice demonstration. My name and the public listing information will be shared with ElevenLabs for the conversation; my microphone will only activate when I start the call.</span>
+        </label>
+        <button id="prepareBtn" class="primary demo-submit" type="submit">Prepare my voice demo <span aria-hidden="true">→</span></button>
+        <p class="demo-privacy">Your work email is not submitted or saved in this prototype. Listing research is performed server-side for supported sites. Calls are processed by ElevenLabs and may be logged by the service. No SMS or WhatsApp messages will be sent.</p>
+      </form>
+    </div>
+    <div class="demo-explainer">
+      <div class="demo-number">BEHIND THE CONVERSATION</div>
+      <h2>She's not supposed to sound like a questionnaire.</h2>
+      <div class="demo-explainer-list">
+        <article><span class="step-index">01</span><div><h3>Recognize the property</h3><p>Retrieve public listing facts and available image references, rather than inventing the details.</p></div></article>
+        <article><span class="step-index">02</span><div><h3>Understand your agency</h3><p>Look at public information from your website and identify relevant local buyer considerations.</p></div></article>
+        <article><span class="step-index">03</span><div><h3>Have a proper conversation</h3><p>Use your name, listen, respond and ask natural follow-up questions about buying priorities.</p></div></article>
+      </div>
+      <div class="demo-truth"><strong>Research is evidence-led.</strong> If a site restricts automated access, Sarah should acknowledge what's missing rather than pretend she knows it. Live market statistics are not included until sourced and verified.</div>
+    </div>
+  </section>
+  <section class="demo-workspace wrap" id="demoOutput" hidden>
+    <div class="demo-workspace-heading">
+      <div><p class="eyebrow"><span class="dash"></span> YOUR PERSONALIZED DEMO</p><h2>Sarah's ready when you are.</h2></div>
+      <a href="#demoForm" class="outline" id="editListing">Change listing</a>
+    </div>
+    <p id="demoStatus" class="demo-status" role="status" aria-live="polite"></p>
+    <div class="demo-workspace-grid">
+      <section class="panel demo-listing-card">
+        <div class="demo-number">02 / PROPERTY BRIEFING</div>
+        <div id="propertyInfo"></div>
+        <div id="propertyImages" class="demo-images"></div>
+        <div class="demo-sep"></div>
+        <h3>The agency</h3><div id="agencyInfo"></div>
+        <details class="demo-context">
+          <summary>Local context &amp; source notes</summary>
+          <div id="marketInfo"></div>
+        </details>
+      </section>
+      <section class="panel demo-voice-card" aria-labelledby="voiceTitle">
+        <div class="demo-number">03 / SPEAK TO SARAH</div>
+        <h3 id="voiceTitle">Your browser conversation</h3>
+        <p id="voiceIntro">When Sarah's voice widget appears, press its <strong>Start conversation</strong> button and allow microphone access.</p>
+        <div id="widgetMount" class="widget-mount" aria-label="ElevenLabs browser voice conversation"></div>
+        <p class="demo-voice-footnote">Speak naturally. Challenge Sarah on the listing, budget, location or timing. End the conversation whenever you like.</p>
+        <details class="demo-brief-details"><summary>Show the research passed to Sarah</summary><pre id="briefingText"></pre><button type="button" class="outline" id="copyBriefing">Copy research notes</button></details>
+      </section>
+    </div>
+  </section>
 </main>
-</body></html>
+<footer><div class="wrap bar"><a class="brand" href="/"><i aria-hidden="true"></i>Leadcentral</a><a href="/">Back to homepage</a></div></footer>
+</body>
+</html>

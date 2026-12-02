@@ -48,11 +48,14 @@ function displayResult(data,listingUrl){
     return;
   }
   info(prop,"Listing",data.property?.title||"Listing title not available");
-  info(prop,"Property summary",data.property?.description||"The listing did not provide a usable summary.");
-  info(prop,"Location",data.property?.location);
+  info(prop,"Property summary",data.property?.description ? summaryText(data.property.description,650) : "The listing did not provide a usable summary.");
+  info(prop,"Location",data.property?.location ? data.property.location + (data.property.locationSource?.includes("Inferred") ? " (from listing title)" : "") : "Not verified");
   list(prop,data.property?.highlights);
   const a=element("p");a.append(safeLink(data.property?.source||listingUrl,"View original listing"));prop.append(a);
-  for(const image of (data.property?.images||[]).slice(0,6)){
+  // Many listing sites block external hotlinking. Remove failed images rather
+  // than showing broken image icons, and always link to the original gallery.
+  const photos=Array.isArray(data.property?.images)?data.property.images.slice(0,6):[];
+  for(const image of photos){
     try{
       const u=new URL(image.url);
       if(u.protocol!=="https:")continue;
@@ -60,15 +63,22 @@ function displayResult(data,listingUrl){
       img.src=u.href;
       img.alt=image.alt||"Photo referenced by the listing";
       img.loading="lazy";img.referrerPolicy="no-referrer";
+      img.addEventListener("error",()=>img.remove(),{once:true});
       images.append(img);
     }catch{}
   }
+  const gallery=element("p",null,"demo-gallery-link");
+  gallery.append(safeLink(listingUrl,"View property photos on the agency website"));
+  images.after(gallery);
   info(agency,"Agency name",data.agency?.name||data.agency?.domain||"Unknown");
-  info(agency,"Public agency information",data.agency?.description||"No usable overview found.");
+  info(agency,"Public agency information",data.agency?.description?summaryText(data.agency.description,350):"No usable overview found.");
   list(agency,data.agency?.highlights?.slice(0,3));
   if(Array.isArray(data.agency?.sources)){
     const row=element("p");
-    for(const src of data.agency.sources.slice(0,2)){row.append(safeLink(src,new URL(src).hostname)," ");}agency.append(row);
+    for(const src of [...new Set(data.agency.sources)].slice(0,2)){
+      try{row.append(safeLink(src,new URL(src).pathname==="/"?"Agency website":"About the agency")," ");}catch{}
+    }
+    agency.append(row);
   }
   info(market,"Research status",data.localResearch?.status||"Not configured");
   info(market,"Area",data.localResearch?.location);
@@ -81,6 +91,12 @@ function displayResult(data,listingUrl){
   }else{
     market.append(element("p","No dated, independently verified market statistics are included in this pilot."));
   }
+}
+function summaryText(raw,max=600){
+  const clean=typeof raw==="string"?raw.replace(/\s+/g," ").trim():"";
+  if(clean.length<=max)return clean;
+  const cut=clean.slice(0,max);
+  return cut.slice(0,Math.max(max-75,cut.lastIndexOf(" "))).trimEnd()+"…";
 }
 function compact(s,max=500){
   return typeof s==="string"?s.replace(/\s+/g," ").trim().slice(0,max):"";
@@ -133,6 +149,20 @@ function addWidget(name,listingUrl,data){
     "Hi "+name+", I'm Sarah, Leadcentral's AI property assistant. I have your listing for "+
     vars.property_title+". Is now a good time to explore it together?");
   mount.append(widget);
+  // A missing third-party script or a non-public ElevenLabs agent can leave
+  // this box blank. Surface actionable diagnostics rather than a silent void.
+  const diagnostic=$("widgetDiagnostic");
+  diagnostic.textContent="Loading Sarah's voice controls…";
+  window.setTimeout(()=>{
+    if(!widget.isConnected)return;
+    if(!window.customElements.get("elevenlabs-convai")){
+      diagnostic.textContent="The voice controls could not load. Disable content-blocking for this page, refresh, or check your network connection.";
+      diagnostic.className="demo-widget-diagnostic demo-error";
+    }else{
+      diagnostic.textContent="If the Start conversation button is missing, verify that Sarah's web widget is public (authentication disabled), leadcentral.com is on the allowed domains list, and ElevenLabs credits are available.";
+      diagnostic.className="demo-widget-diagnostic";
+    }
+  },8000);
   lastBriefing=vars.research_context;
   $("briefingText").textContent=lastBriefing;
 }

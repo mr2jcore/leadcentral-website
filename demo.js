@@ -275,10 +275,10 @@ function renderNativeSentiment(report){
     track.append(turn);
   }
   track.hidden=!valid.length;
-  setAgencyText("agencySentimentReview",peak&&peak.frustration>0?
+  $("agencySentimentReview").textContent=peak&&peak.frustration>0?
     "Conversation review point: the highest measured frustration occurred near "+
       secTime(peak.time_seconds)+" (score "+signedScore(peak.frustration)+
-      "). Review the exchange for possible friction, without assuming its cause.":"");
+      "). Review the exchange for possible friction, without assuming its cause.":"";
 }
 function renderEvaluationDetails(report){
   const details=report.evaluation_details||{};

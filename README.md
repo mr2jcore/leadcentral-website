@@ -43,7 +43,7 @@ In ElevenLabs → Real Estate Buyer Specialist:
 
 ### Public-page research restrictions
 
-For SSRF safety the endpoint only fetches **exact allowlisted hostnames**. Default: `marbellaco.com,www.marbellaco.com`. Add further agency hosts deliberately in Cloudflare Pages environment variable `PILOT_ALLOWED_HOSTS` as a comma-separated list (no wildcards). Do not remove the hostname restriction before comprehensive SSRF mitigation and API abuse controls.
+For SSRF safety the endpoint only fetches **exact allowlisted hostnames**. Built-in pilot hosts: `marbellaco.com`, `www.marbellaco.com`, `yourviva.com`, and `www.yourviva.com`. Extra exact agency hosts can be appended with Cloudflare Pages variable `PILOT_ALLOWED_HOSTS` (comma-separated, no wildcards). The built-in hosts remain supported even if that environment variable is set. Do not remove the hostname restriction before comprehensive SSRF mitigation and API abuse controls.
 
 Further restrictions:
 - HTTPS only; denies arbitrary IPs, local names and credentials in URLs.

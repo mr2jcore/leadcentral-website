@@ -75,3 +75,44 @@
 /* An interrupted voice call may still yield useful partial analysis. */
 .agency-call-note{margin:0 0 1.15rem;border:1px solid #e6c982;border-left:4px solid #d59a32;border-radius:7px;background:#fff7e2;color:#68471b;padding:1rem 1.25rem;font-size:.95rem;line-height:1.55}
 .agency-call-note[hidden]{display:none}
+
+/* Native ElevenLabs buyer sentiment — separate from lead priority */
+.agency-sentiment-panel[hidden],.agency-evaluations[hidden],.agency-score-audit[hidden]{display:none!important}
+.agency-sentiment-panel{background:#f6f9ff;color:#203856;border:1px solid #c9d9f0;border-radius:11px;padding:clamp(1.2rem,3vw,2rem);margin:1rem 0 1.75rem}
+.agency-sentiment-heading{display:flex;gap:1.2rem;align-items:flex-start;justify-content:space-between}
+.agency-sentiment-heading .demo-number{color:#3a67a5}
+.agency-sentiment-heading h3{margin:.35rem 0 1.1rem;font-size:clamp(1.25rem,2.4vw,1.8rem);color:#182f4b}
+.agency-sentiment-label{display:inline-flex;align-items:center;font-size:.81rem;font-weight:750;border:1px solid #c7d7e8;border-radius:100px;padding:.4rem .8rem;background:#fff;color:#2c537b}
+.agency-sentiment-label.positive{background:#e8f7ed;color:#216240;border-color:#b9e2c6}
+.agency-sentiment-label.negative{background:#fff0eb;color:#93452a;border-color:#e9b7a5}
+.agency-sentiment-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
+.agency-sentiment-metrics>div{background:white;border:1px solid #dfe8f3;border-radius:7px;padding:1rem .85rem}
+.agency-sentiment-metrics span{display:block;color:#506884;font-size:.77rem;line-height:1.4;margin-bottom:.3rem}
+.agency-sentiment-metrics strong{color:#1b3658;font-size:1.55rem;font-weight:780;letter-spacing:-.04em}
+.agency-trajectory-intro{font-weight:730;font-size:.9rem;line-height:1.5;margin:1.3rem 0 .65rem}
+.agency-trajectory-intro span{font-weight:450;color:#6b7b8e}
+.agency-sentiment-trajectory{display:flex;gap:.45rem;align-items:stretch;overflow-x:auto;padding:.1rem 0 .45rem}
+.agency-turn{min-width:76px;flex:1;display:flex;flex-direction:column;align-items:center;gap:.3rem;background:#fff;border:1px solid #dce5f0;padding:.65rem .35rem;border-radius:7px}
+.agency-turn-dot{width:9px;height:9px;border-radius:50%;background:#90a4bf;margin-bottom:.1rem}
+.agency-turn.positive .agency-turn-dot{background:#4b997a}
+.agency-turn.negative .agency-turn-dot{background:#c77d57}
+.agency-turn-score{font-variant-numeric:tabular-nums;font-weight:760;font-size:.89rem;color:#355779}
+.agency-turn.negative .agency-turn-score{color:#a24e31}
+.agency-turn-time{font-size:.72rem;color:#6c7f95;white-space:nowrap}
+.agency-turn-friction{font-size:.64rem;color:#6c7f95}
+.agency-sentiment-note{font-size:.9rem;color:#28476a;background:#edf3fb;padding:.65rem .8rem;border-radius:6px;line-height:1.5;margin:.8rem 0}
+.agency-sentiment-note:empty{display:none}
+.agency-sentiment-disclaimer{font-size:.75rem;line-height:1.55;color:#667991;margin-top:1rem}
+.agency-score-audit{font-size:.82rem!important;line-height:1.4!important;color:#305d91!important;margin-top:.7rem}
+.agency-evaluations{margin-top:1rem;background:#203f6c;border:1px solid #50739e;border-radius:9px;padding:1.15rem}
+.agency-evaluations>summary{cursor:pointer;color:#f5f9ff;font-weight:750;font-size:.92rem}
+.agency-evaluations>p{color:#c7d8ee;font-size:.76rem;line-height:1.55;margin-top:1rem}
+.agency-evaluation-list{display:grid;gap:.65rem;margin-top:1rem}
+.agency-eval-item{background:#f5f9fe;border-radius:7px;color:#213b5b;padding:.9rem}
+.agency-eval-item>div{display:flex;align-items:center;justify-content:space-between;gap:1rem;font-size:.88rem;font-weight:700}
+.agency-eval-item p{font-size:.83rem;color:#536783;line-height:1.55;margin:.4rem 0 0}
+.agency-eval-result{font-size:.72rem;font-weight:750;white-space:nowrap;text-transform:capitalize;color:#376080}
+.agency-eval-result.success{color:#287347}
+.agency-eval-result.failure{color:#a93e35}
+@media(max-width:850px){.agency-sentiment-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.agency-sentiment-heading{flex-direction:column;gap:0}.agency-sentiment-metrics{gap:.4rem}.agency-sentiment-metrics>div{padding:.75rem}.agency-sentiment-metrics strong{font-size:1.3rem}.agency-turn{min-width:70px}}

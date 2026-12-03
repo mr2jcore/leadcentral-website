@@ -265,7 +265,9 @@ function displayAgencyReport(report){
   const facts=[
     ["What",f.property_type_and_purpose],["Where",f.target_neighborhoods],
     ["When",f.buying_timeline],["Budget",f.budget_range],
-    ["Must-haves & preferences",f.must_haves_and_nice_haves],
+    ["Property types considered / excluded",f.property_type_preferences],
+    ["Confirmed hard-feature requirements",f.hard_feature_requirements],
+    ["Feature preferences & nice-to-haves",f.must_haves_and_nice_haves],
     ["Original ad or alternatives",f.listing_interest_scope],
     ["Alternative-property permission",f.alternative_options_permission],
     ["Advertised asking price",f.advertised_asking_price_evidence]
@@ -356,7 +358,9 @@ function agencyBriefToText(report){
     line("qualification_completeness","Profile completeness"),
     line("property_type_and_purpose","What"),line("target_neighborhoods","Where"),
     line("buying_timeline","When"),line("budget_range","Budget"),
-    line("must_haves_and_nice_haves","Must-haves / preferences"),
+    line("property_type_preferences","Property types preferred / excluded"),
+    line("hard_feature_requirements","Hard feature requirements"),
+    line("must_haves_and_nice_haves","Feature preferences / nice-to-haves"),
     line("buyer_attraction_profile","What attracted the buyer"),
     line("listing_interest_scope","Advertised property / alternatives"),
     line("alternative_options_permission","Alternatives permission"),

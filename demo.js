@@ -244,6 +244,9 @@ async function requestReportProof(){
 function displayAgencyReport(report){
   const f=report.fields||{};
   lastAgencyReport=report;
+  const callNote=$("agencyCallNote");
+  callNote.hidden=!report.call_note;
+  callNote.textContent=report.call_note||"";
   const status=String(f.lead_score_status||"").toLowerCase();
   const score=typeof f.lead_score==="number"?f.lead_score:null;
   const scored=status!=="unscored"&&Number.isFinite(score)&&score>=0&&score<=100;

@@ -110,6 +110,29 @@ export async function onRequestPost({request,env}){
     else if(typeof val==="number"&&Number.isFinite(val))fields[key]=val;
     else if(typeof val==="boolean")fields[key]=val;
   }
+  // Check scoring arithmetic against the five point components supplied in
+  // the existing lead_score_reason. This avoids extra data-collection fields
+  // (the workspace tier already uses its 25-field quota).
+  let score_audit={checked:false};
+  const reason=typeof fields.lead_score_reason==="string"?fields.lead_score_reason:"";
+  const formula=reason.match(/(?:^|\n)\s*50\s*\+\s*T\(\s*([+-]?\d+)\s*\)\s*\+\s*I\(\s*([+-]?\d+)\s*\)\s*\+\s*R\(\s*([+-]?\d+)\s*\)\s*\+\s*A\(\s*([+-]?\d+)\s*\)\s*\+\s*C\(\s*([+-]?\d+)\s*\)\s*=\s*(\d{1,3})/i);
+  if(formula && ["supported","provisional"].includes(fields.lead_score_status)){
+    const [t,i,r,a,c,claimed]=formula.slice(1).map(Number);
+    const valid=[-15,-8,0,3,7,11,15].includes(t)&&
+      [-20,-8,0,8,14,20].includes(i)&&
+      [-10,0,3,7].includes(r)&&[0,2,5,8].includes(a)&&
+      (c===0||(c<=-5&&c>=-10));
+    if(valid){
+      const computed=Math.max(0,Math.min(100,50+t+i+r+a+c));
+      const original=Number.isInteger(fields.lead_score)?fields.lead_score:null;
+      fields.lead_score=computed;
+      const verifiedPrefix="50 + T("+t+") + I("+i+") + R("+r+") + A("+a+") + C("+c+") = "+computed;
+      fields.lead_score_reason=reason.replace(formula[0],verifiedPrefix);
+      score_audit={checked:true,corrected:original!==computed||claimed!==computed,
+        components:{baseline:50,timing:t,intent:i,financial:r,actionability:a,contradictions:c},total:computed};
+    }
+  }
+
   // Numeric grade is a deterministic representation of the lead score,
   // not a separate opinion. Normalize contradictory LLM grade/score pairs.
   if(fields.lead_score_status==="unscored"){
@@ -136,11 +159,36 @@ export async function onRequestPost({request,env}){
   if(!("lead_score_status" in fields)||!("agency_handoff_brief" in fields))
     return json({status:"processing",message:"Qualification analysis is still being finalized."});
   const evaluations={};
+  const evaluation_details={};
+  const evalAllow=new Set(["rapport_built","search_criteria_uncovered",
+    "advertised_listing_scope_and_next_step","human_sales_handoff",
+    "advertised_property_fit_handling","must_haves_and_dealbreakers_distinguished"]);
   for(const [key,value] of Object.entries(call.analysis.evaluation_criteria_results||{})){
-    if(/^[a-z0-9_]{2,80}$/i.test(key))
-      evaluations[key]=["success","failure","unknown","error"].includes(value?.result)?value.result:"unknown";
+    if(!evalAllow.has(key))continue;
+    const result=["success","failure","unknown","error"].includes(value?.result)?value.result:"unknown";
+    evaluations[key]=result;
+    evaluation_details[key]={result,rationale:typeof value?.rationale==="string"?value.rationale.slice(0,650):""};
   }
+  // Native ElevenLabs sentiment data — sourced from the transcript analysis.
+  // Never synthesize sentiment scores or use them to change buyer priority.
+  const sourceSentiment=call.analysis.sentiment_analysis||{};
+  const numeric=x=>typeof x==="number"&&Number.isFinite(x)?x:null;
+  const sentiment=sourceSentiment&&["positive","neutral","negative"].includes(sourceSentiment.overall_label)?{
+    label:sourceSentiment.overall_label,
+    overall_score:numeric(sourceSentiment.overall_sentiment_score),
+    frustration_score:numeric(sourceSentiment.overall_frustration_score),
+    min_user_score:numeric(sourceSentiment.min_user_sentiment_score),
+    max_user_frustration:numeric(sourceSentiment.max_user_frustration_score),
+    scored_turns:Number.isInteger(sourceSentiment.num_scored_user_turns)?sourceSentiment.num_scored_user_turns:null
+  }:null;
+  const sentiment_turns=(Array.isArray(call.transcript)?call.transcript:[]).filter(t=>t?.role==="user")
+    .map(t=>({time_seconds:numeric(t.time_in_call_secs),
+      sentiment:numeric(t.analysis?.user_sentiment_score),
+      frustration:numeric(t.analysis?.user_frustration_score)}))
+    .filter(t=>t.time_seconds!==null&&(t.sentiment!==null||t.frustration!==null))
+    .slice(0,50);
   return json({status:"ready",conversation_id:call.conversation_id||id,fields,evaluations,
+    evaluation_details,sentiment,sentiment_turns,score_audit,
     analysis_version:fields.lead_score_rubric_version||null,
     call_status:call.status,
     call_note:call.status==="failed"?"Call interrupted — ElevenLabs extracted information from the conversation before it disconnected. Some buyer details or qualification answers may be missing.":null,

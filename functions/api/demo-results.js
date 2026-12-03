@@ -11,6 +11,43 @@ const FIELDS=[
   "advertised_asking_price_evidence","advertised_property_fit_status","advertised_property_fit_reason",
   "agency_handoff_brief","agency_follow_up_recommendation","open_questions_for_agent"
 ];
+// On an unexpected SDK conversation ID, securely recover ONLY a call whose
+// ElevenLabs dynamic variable equals this browser's signed session nonce.
+// Never show the originally requested call unless its ownership checks pass.
+async function resolveByVerifiedNonce(env,proof){
+  const u=new URL("https://api.elevenlabs.io/v1/convai/conversations");
+  u.searchParams.set("agent_id",DEMO_AGENT_ID);
+  u.searchParams.set("dynamic_variable_filter","demo_session_nonce:eq:"+proof.nonce);
+  u.searchParams.set("call_start_after_unix",String(proof.issued-120));
+  u.searchParams.set("page_size","5");
+  u.searchParams.set("sort_direction","desc");
+  let list;
+  try{
+    const response=await fetch(u.toString(),{
+      headers:{"accept":"application/json","xi-api-key":env.ELEVENLABS_API_KEY},
+      signal:AbortSignal.timeout(8500)
+    });
+    if(!response.ok)return null;
+    list=await response.json();
+  }catch{return null;}
+  for(const item of (list.conversations||[]).slice(0,5)){
+    if(typeof item.conversation_id!=="string"||!/^conv_[a-z0-9]{12,80}$/i.test(item.conversation_id))continue;
+    try{
+      const response=await fetch("https://api.elevenlabs.io/v1/convai/conversations/"+encodeURIComponent(item.conversation_id),{
+        headers:{"accept":"application/json","xi-api-key":env.ELEVENLABS_API_KEY},
+        signal:AbortSignal.timeout(8500)
+      });
+      if(!response.ok)continue;
+      const call=await response.json();
+      const nonce=call?.conversation_initiation_client_data?.dynamic_variables?.demo_session_nonce;
+      const t=Number(call?.metadata?.start_time_unix_secs||0);
+      if(call.agent_id===DEMO_AGENT_ID&&nonce===proof.nonce&&t>=proof.issued-120&&t<=proof.issued+90*60)
+        return call;
+    }catch{}
+  }
+  return null;
+}
+
 export async function onRequestPost({request,env}){
   if(!configured(env))return json({status:"unavailable",message:"Agency View has not been connected to ElevenLabs on the website server yet."},503);
   const origin=request.headers.get("origin")||"";
@@ -35,24 +72,35 @@ export async function onRequestPost({request,env}){
       signal:AbortSignal.timeout(8500)
     });
   }catch{return json({status:"processing",message:"Waiting for the conversation service to respond."});}
-  if(response.status===404)return json({status:"processing",message:"Waiting for the conversation to appear in post-call analysis."});
   if(response.status===401||response.status===403)
     return json({status:"unavailable",message:"The website needs an ElevenLabs API key with conversation-read permission."},503);
-  if(!response.ok)return json({status:"processing",message:"Post-call analysis is not available yet."});
-  let call;
-  try{call=await response.json();}catch{return json({status:"processing",message:"Waiting for the analysis response."});}
-  const vars=call?.conversation_initiation_client_data?.dynamic_variables||{};
-  // CRITICAL: The ID alone is not authorization. Do not expose ANY values until
-  // both the signed token and the same call's injected nonce are verified.
-  if(call.agent_id!==DEMO_AGENT_ID||vars.demo_session_nonce!==proof.nonce)
-    return json({status:"error",message:"This conversation does not belong to this demo session."},403);
+  if(!response.ok&&response.status!==404)
+    return json({status:"processing",message:"Post-call analysis is not available yet."});
+  let call=null;
+  if(response.ok){
+    try{call=await response.json();}catch{}
+  }
+  // CRITICAL: The ID alone is not authorization. Some SDK disconnect paths
+  // can report a stale conversation ID. Find the correct call using only the
+  // signed session nonce, then verify the nonce and agent on the call itself.
+  if(call?.agent_id!==DEMO_AGENT_ID||
+     call?.conversation_initiation_client_data?.dynamic_variables?.demo_session_nonce!==proof.nonce){
+    call=await resolveByVerifiedNonce(env,proof);
+    if(!call)return json({status:"processing",message:"Waiting for ElevenLabs to match this browser session with the recorded conversation."});
+  }
   const started=Number(call.metadata?.start_time_unix_secs||0);
   if(!started||started<proof.issued-120||started>proof.issued+90*60)
     return json({status:"error",message:"Conversation timestamp does not match the demo session."},403);
-  if(call.status==="failed")
-    return json({status:"unavailable",message:"The voice session ended without a completed post-call report."});
-  if(call.status!=="done"||!call.analysis?.data_collection_results)
+  // ElevenLabs can mark a valid conversation 'failed' when the visitor's
+  // internet drops, despite successfully extracting buyer intelligence.
+  // Show genuine post-call analysis with an explicit interruption warning.
+  if(call.status!=="done"&&call.status!=="failed")
     return json({status:"processing",message:"Sarah has finished speaking. ElevenLabs is preparing the buyer intelligence."});
+  if(!call.analysis?.data_collection_results||!Object.keys(call.analysis.data_collection_results).length){
+    return call.status==="failed"?
+      json({status:"unavailable",message:"The call was interrupted before any usable buyer intelligence could be extracted."}):
+      json({status:"processing",message:"Sarah has finished speaking. ElevenLabs is preparing the buyer intelligence."});
+  }
   const source=call.analysis.data_collection_results;
   const fields={};
   for(const key of FIELDS){
@@ -69,6 +117,9 @@ export async function onRequestPost({request,env}){
     if(/^[a-z0-9_]{2,80}$/i.test(key))
       evaluations[key]=["success","failure","unknown","error"].includes(value?.result)?value.result:"unknown";
   }
-  return json({status:"ready",conversation_id:id,fields,evaluations,analysis_version:fields.lead_score_rubric_version||null,
+  return json({status:"ready",conversation_id:call.conversation_id||id,fields,evaluations,
+    analysis_version:fields.lead_score_rubric_version||null,
+    call_status:call.status,
+    call_note:call.status==="failed"?"Call interrupted — ElevenLabs extracted information from the conversation before it disconnected. Some buyer details or qualification answers may be missing.":null,
     disclaimer:"Prepared from the call. Not independently verified and not yet delivered to an agency CRM."});
 }

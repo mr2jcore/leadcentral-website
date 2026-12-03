@@ -4,7 +4,7 @@
 import {json,configured,verifyProof,DEMO_AGENT_ID} from "../_lib/demo-auth.js";
 const FIELDS=[
   "property_type_and_purpose","target_neighborhoods","buying_timeline","budget_range",
-  "must_haves_and_nice_haves","property_type_preferences","hard_feature_requirements",
+  "must_haves_and_nice_haves","property_type_preferences","hard_feature_requirements","property_dealbreakers",
   "listing_interest_scope","alternative_options_permission",
   "buyer_attraction_profile","alternative_search_direction",
   "lead_score","lead_score_status","lead_quality_grade","lead_score_reason",

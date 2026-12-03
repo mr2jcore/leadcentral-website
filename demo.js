@@ -51,6 +51,7 @@ function displayResult(data,listingUrl){
   info(prop,"Listing",data.property?.title||"Listing title not available");
   info(prop,"Property summary",data.property?.description ? summaryText(data.property.description,650) : "The listing did not provide a usable summary.");
   info(prop,"Location",data.property?.location ? data.property.location + (data.property.locationSource?.includes("Inferred") ? " (from listing title)" : "") : "Not verified");
+  info(prop,"Advertised asking price",data.property?.askingPriceDisplay ? data.property.askingPriceDisplay+" (from public listing; verify current price)" : "Not verified from the public listing");
   list(prop,data.property?.highlights);
   const a=element("p");a.append(safeLink(data.property?.source||listingUrl,"View original listing"));prop.append(a);
   // Many listing sites block external hotlinking. Remove failed images rather
@@ -113,12 +114,16 @@ function callVariables(name,listingUrl,data){
     "Property URL: "+listingUrl,
     "Listing title: "+(compact(property.title,160)||"Not verified"),
     "Listing summary: "+(compact(property.description,900)||"Not available"),
+    "Advertised asking price: "+(compact(property.askingPriceDisplay,60)||"NOT VERIFIED")+
+      "; source: "+(compact(property.askingPriceSource,150)||"Not verified")+
+      ". Price is the public listing figure, not a confirmed current offer.",
     "Location: "+(compact(property.location,160)||"Not verified"),
     "Features: "+(Array.isArray(property.highlights)?property.highlights.map(x=>compact(x,180)).slice(0,4).join(" | "):"Not available"),
     "Agency: "+(compact(agency.name,160)||new URL(listingUrl).hostname),
     "Agency context: "+(compact(agency.description,420)||"Not available"),
     "Local research: "+(compact(research.status,220)||"Not verified"),
     "Do not invent prices, facts, photo observations, statistics or regulatory claims.",
+    "If the buyer states a firm budget below the advertised price, flag the property mismatch tactfully. Do not treat it as low buying intent. The buyer may be a strong lead for alternatives, only if welcomed.",
     "Ask natural qualification follow-ups based on the buyer's answers."
   ].join("\n").slice(0,3400);
   return {

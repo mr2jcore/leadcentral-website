@@ -2,9 +2,12 @@
 // No name, email or phone data is accepted or persisted here.
 // Pilot restricts outbound fetches to an explicit agency-host allowlist to prevent SSRF.\n// Before broad public use, add Turnstile/WAF rate limits, privacy and crawling policy checks.
 const MAX_HTML_BYTES = 750_000;
-const DEFAULT_HOSTS="marbellaco.com,www.marbellaco.com";
+// Explicitly approved pilot hosts. Extra hosts configured in Cloudflare add to this
+// list instead of replacing it, so YourViva works even when an env override exists.
+const DEFAULT_HOSTS="marbellaco.com,www.marbellaco.com,yourviva.com,www.yourviva.com";
 function allowlisted(hostname, env){
-  const allowed=String(env.PILOT_ALLOWED_HOSTS||DEFAULT_HOSTS).toLowerCase().split(",").map(x=>x.trim()).filter(Boolean);
+  const allowed=(DEFAULT_HOSTS+","+String(env.PILOT_ALLOWED_HOSTS||""))
+    .toLowerCase().split(",").map(x=>x.trim()).filter(Boolean);
   return allowed.includes(hostname.toLowerCase());
 }
 async function propertyCacheKey(url){

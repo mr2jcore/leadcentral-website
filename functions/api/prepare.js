@@ -316,7 +316,7 @@ function makeBriefing({url,property,agency,localResearch}) {
       ". Is now still a good time for a short demonstration?",
     "Property: " + (property.title || "Listing title unavailable"),
     "Property link: "+url,
-    "Advertised asking price: "+(property.askingPriceDisplay||"NOT VERIFIED")+" ("+property.askingPriceSource+"). Prices may change; verify before relying on them.",
+    "Advertised asking price: "+(property.askingPriceDisplay||"PRICE NOT CAPTURED BY OUR EXTRACTOR")+" ("+property.askingPriceSource+"). Prices may change; verify before relying on them.",
     "Listing summary: "+(property.description || "Summary unavailable — ask buyer, do not improvise."),
     "Location: "+(property.location || "Not verified from available public metadata."),
     "Listing details (unverified text extraction): "+property.highlights.join(" | ").slice(0,1800),
@@ -376,7 +376,7 @@ export async function onRequestPost({request,env}) {
       askingPrice:price?.amount||null,
       askingPriceCurrency:price?.currency||null,
       askingPriceDisplay:price?displayedPrice(price.amount,price.currency):"",
-      askingPriceSource:price?.source||"Not independently obtained from listing markup",
+      askingPriceSource:price?.source||"Price extraction failed; asking price not captured from this public page",
       highlights:listing.highlights.slice(0,7),
       location:listing.location || possibleLocationFromTitle(listing.title),
       locationSource:listing.location ? "Site metadata" : possibleLocationFromTitle(listing.title) ? "Inferred from listing title — not independently verified" : "Unavailable",
@@ -401,7 +401,7 @@ export async function onRequestPost({request,env}) {
     } catch {warnings.push("Agency website could not be inspected");}
     if(!property.images.length) warnings.push("No public listing images could be identified");
     if(!property.location) warnings.push("A reliable property location was not found");
-    if(!property.askingPrice) warnings.push("An exact advertised asking price could not be verified from this listing");
+    if(!property.askingPrice) warnings.push("Our price extractor could not capture this listing’s published asking price; check the original property page");
     const localResearch=await getMarketSources(env.BRAVE_SEARCH_API_KEY,property.location);
     localResearch.location=property.location;
     const agentBriefing=makeBriefing({url:listingUrl.href,property,agency,localResearch});

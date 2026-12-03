@@ -191,23 +191,214 @@ function disconnectInfo(details){
   ].filter(Boolean).join(" — ");
   return prefix+(metadata?" Details: "+metadata:"");
 }
+
+/* Agency View — only authentic ElevenLabs post-call data is displayed.
+   The signed browser proof is bound to the conversation's opaque nonce on
+   the server. No secret or conversation-record API key reaches this browser. */
+let reportCredential=null;
+let activeCallId="";
+let reportRun=0;
+let reportOnCloseStarted=false;
+let lastConversationRef="";
+let lastCredential=null;
+let lastAgencyReport=null;
+function setAgencyText(id,value,fallback="Not confirmed in this conversation"){
+  $(id).textContent=value===null||value===undefined||String(value).trim()==="" ? fallback : String(value);
+}
+function reportState(which,message,allowRetry=false){
+  const view=$("agencyView");view.hidden=false;
+  $("analysisPending").hidden=which!=="pending";
+  $("analysisReady").hidden=which!=="ready";
+  $("analysisUnavailable").hidden=which!=="unavailable";
+  if(which==="pending")setAgencyText("analysisPendingText",message);
+  if(which==="unavailable"){
+    setAgencyText("analysisUnavailableText",message);
+    $("retryAnalysis").hidden=!allowRetry;
+  }
+}
+function resetAgencyView(){
+  ++reportRun;
+  reportOnCloseStarted=false;activeCallId="";reportCredential=null;
+  lastConversationRef="";lastCredential=null;lastAgencyReport=null;
+  $("agencyView").hidden=true;
+  $("analysisPending").hidden=false;
+  $("analysisReady").hidden=true;
+  $("analysisUnavailable").hidden=true;
+  $("retryAnalysis").hidden=true;
+  $("copyAgencyBrief").textContent="Copy buyer brief";
+}
+async function requestReportProof(){
+  try{
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),6000);
+    try{
+      const response=await fetch("/api/demo-session",{
+        method:"POST",headers:{"content-type":"application/json"},
+        body:"{}",signal:controller.signal,cache:"no-store"
+      });
+      const data=await response.json();
+      return response.ok&&data.ready&&data.token&&data.nonce?{token:data.token,nonce:data.nonce}:null;
+    }finally{clearTimeout(timeout);}
+  }catch{return null;}
+}
+function displayAgencyReport(report){
+  const f=report.fields||{};
+  lastAgencyReport=report;
+  const status=String(f.lead_score_status||"").toLowerCase();
+  const score=typeof f.lead_score==="number"?f.lead_score:null;
+  const scored=status!=="unscored"&&Number.isFinite(score)&&score>=0&&score<=100;
+  const shownScore=scored?Math.round(score):0;
+  $("leadScoreDial").style.setProperty("--percent",shownScore+"%");
+  setAgencyText("leadScoreValue",scored?shownScore:"—");
+  $("leadScoreOutOf").textContent=scored?"/ 100":"Unscored";
+  $("leadScoreDial").setAttribute("aria-label",scored?"Lead priority "+shownScore+" out of 100":"Lead priority not scored due to insufficient evidence");
+  const grades={"A_high_intent":"A · High priority","B_medium_intent":"B · Medium priority",
+    "C_low_intent_or_browsing":"C · Lower priority","unscored_needs_review":"Not enough evidence to score"};
+  setAgencyText("agencyLeadGrade",grades[f.lead_quality_grade]||(scored?"Lead priority":"Not enough evidence to score"));
+  setAgencyText("agencyLeadReason",f.lead_score_reason,"The agent did not have enough supported evidence to explain a priority score.");
+  setAgencyText("agencyLeadStatus",status?("Priority: "+status):"Priority status not established");
+  setAgencyText("agencyLeadConfidence",f.lead_score_confidence?("Confidence: "+f.lead_score_confidence):"Confidence: unknown");
+  setAgencyText("agencyCompleteness",f.qualification_completeness?("Profile: "+f.qualification_completeness):"Profile completeness: unknown");
+  const facts=[
+    ["What",f.property_type_and_purpose],["Where",f.target_neighborhoods],
+    ["When",f.buying_timeline],["Budget",f.budget_range],
+    ["Must-haves & preferences",f.must_haves_and_nice_haves],
+    ["Original ad or alternatives",f.listing_interest_scope],
+    ["Alternative-property permission",f.alternative_options_permission],
+    ["Advertised asking price",f.advertised_asking_price_evidence]
+  ];
+  const dl=$("agencyBuyerFacts");dl.replaceChildren();
+  for(const [label,value] of facts){
+    const wrapper=element("div");
+    wrapper.append(element("dt",label),element("dd",value==null||String(value).trim()===""?"Not confirmed":value));
+    dl.append(wrapper);
+  }
+  setAgencyText("agencyAttraction",f.buyer_attraction_profile,"Not confirmed — ask what specifically attracted the buyer to the advertisement.");
+  const fitLabels={
+    "appears_compatible":"No identified mismatch (subject to verification)",
+    "advertised_price_above_budget":"Advertised asking price exceeds buyer ceiling",
+    "confirmed_hard_feature_mismatch":"Potential dealbreaker conflict",
+    "multiple_confirmed_mismatches":"Multiple mismatches identified",
+    "unknown_unverified":"Fit not yet verified"
+  };
+  setAgencyText("agencyPropertyFitStatus",fitLabels[f.advertised_property_fit_status]||"Fit not yet verified");
+  setAgencyText("agencyPropertyFitReason",f.advertised_property_fit_reason,"Property fit was not established from the available evidence.");
+  setAgencyText("agencyAlternativeDirection",f.alternative_search_direction,"No supported search direction extracted; alternatives must be agreed with the buyer.");
+  setAgencyText("agencyOpenQuestions",f.open_questions_for_agent,"No follow-up questions extracted.");
+  setAgencyText("agencyHandoffBrief",f.agency_handoff_brief,"No handoff brief was produced.");
+  setAgencyText("agencyNextAction",f.agency_follow_up_recommendation,"The human agent should review the conversation before proceeding.");
+  const checks=Object.values(report.evaluations||{});
+  const successful=checks.filter(x=>x==="success").length;
+  setAgencyText("agencyQualityChecks",checks.length?successful+" of "+checks.length+" conversation criteria passed":"Conversation evaluations not available");
+  setAgencyText("agencyAnalysisVersion",report.analysis_version?"Scoring rubric: "+report.analysis_version:"");
+  reportState("ready");
+  $("agencyView").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function showAgencyAfterCall(conversationId,credential){
+  if(reportOnCloseStarted)return;
+  reportOnCloseStarted=true;
+  lastConversationRef=conversationId||"";
+  lastCredential=credential||null;
+  reportState("pending","The call has ended. Waiting for ElevenLabs to extract the buyer information and score.");
+  $("agencyView").scrollIntoView({behavior:"smooth",block:"start"});
+  if(!credential||!credential.token){
+    reportState("unavailable","Live post-call display needs a server-side ElevenLabs API key with conversation-read access. The conversation remains available in ElevenLabs.");
+    return;
+  }
+  if(!conversationId){
+    reportState("unavailable","The voice session did not return a conversation reference. The report can still be found in ElevenLabs.");
+    return;
+  }
+  void fetchAgencyReport();
+}
+async function fetchAgencyReport(){
+  const run=++reportRun;
+  const conversationId=lastConversationRef,proof=lastCredential;
+  if(!conversationId||!proof)return;
+  reportState("pending","Waiting for ElevenLabs to finish analyzing the call and calculate your lead priority.");
+  for(let tries=0;tries<24;tries++){
+    if(run!==reportRun)return;
+    try{
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),10000);
+      let response,data;
+      try{
+        response=await fetch("/api/demo-results",{
+          method:"POST",headers:{"content-type":"application/json"},
+          body:JSON.stringify({conversation_id:conversationId,token:proof.token}),
+          signal:controller.signal,cache:"no-store"
+        });
+        data=await response.json();
+      }finally{clearTimeout(timeout);}
+      if(run!==reportRun)return;
+      if(response.ok&&data.status==="ready"){displayAgencyReport(data);return;}
+      if(data.status==="unavailable"||data.status==="error"){
+        reportState("unavailable",data.message||"The post-call report could not be retrieved.",false);return;
+      }
+      if(data.status==="processing")setAgencyText("analysisPendingText",data.message||"Preparing the agency report…");
+    }catch{
+      if(tries>=3)setAgencyText("analysisPendingText","Still waiting for the secure post-call analysis service…");
+    }
+    await new Promise(resolve=>setTimeout(resolve,3000));
+  }
+  if(run===reportRun)reportState("unavailable","The analysis is still being processed. Use Check again to retrieve it when available.",true);
+}
+function agencyBriefToText(report){
+  const f=report.fields||{};
+  const line=(key,label)=>label+": "+(f[key]??"Not confirmed");
+  return [
+    "LEADCENTRAL — BUYER INTELLIGENCE / SALES HANDOFF",
+    line("lead_score","Lead priority (0-100)"),line("lead_score_status","Score status"),
+    line("lead_quality_grade","Priority grade"),line("lead_score_confidence","Score confidence"),
+    line("qualification_completeness","Profile completeness"),
+    line("property_type_and_purpose","What"),line("target_neighborhoods","Where"),
+    line("buying_timeline","When"),line("budget_range","Budget"),
+    line("must_haves_and_nice_haves","Must-haves / preferences"),
+    line("buyer_attraction_profile","What attracted the buyer"),
+    line("listing_interest_scope","Advertised property / alternatives"),
+    line("alternative_options_permission","Alternatives permission"),
+    line("advertised_asking_price_evidence","Advertised asking price"),
+    line("advertised_property_fit_status","Original property fit"),
+    line("advertised_property_fit_reason","Fit reasoning"),
+    line("alternative_search_direction","Search direction"),
+    line("open_questions_for_agent","Still to confirm"),
+    "",line("agency_handoff_brief","Sales handoff brief"),
+    line("agency_follow_up_recommendation","Recommended next action"),
+    "Source: ElevenLabs post-call analysis. For human review; not sent to CRM."
+  ].join("\n");
+}
+$("retryAnalysis").addEventListener("click",()=>void fetchAgencyReport());
+$("copyAgencyBrief").addEventListener("click",async()=>{
+  if(!lastAgencyReport)return;
+  try{
+    await navigator.clipboard.writeText(agencyBriefToText(lastAgencyReport));
+    $("copyAgencyBrief").textContent="Copied";
+  }catch{$("copyAgencyBrief").textContent="Copy unavailable";}
+});
+
 let activeAttempt=0;
 async function stopVoice(){
-  // Invalidate prior listeners, so a late callback cannot overwrite the next attempt.
+  // Invalidate prior listeners, so late callback cannot overwrite the next call.
   activeAttempt++;
   const session=voiceSession;
+  const completedId=activeCallId||(typeof session?.getId==="function"?session.getId():"");
+  const credential=reportCredential;
   voiceSession=null;
   try{
     if(session)await session.endSession();
-    voiceStatus("Conversation ended by you. You can start another demonstration.");
+    voiceStatus("Conversation ended. Preparing the agency view.");
   }catch(error){
     voiceStatus("There was a problem closing the connection: "+voiceError(error),true);
-  }finally{voiceButton(false);}
+  }finally{
+    voiceButton(false);
+    if(completedId)showAgencyAfterCall(completedId,credential);
+  }
 }
 async function startVoice(){
   if(!voiceVariables||voiceStarting)return;
   if(voiceSession){await stopVoice();return;}
   const attempt=++activeAttempt;
+  resetAgencyView();
   let disconnectedDuringSetup=false;
   let connectionError="";
   let hasConnected=false;
@@ -227,6 +418,7 @@ async function startVoice(){
     const mic=await navigator.mediaDevices.getUserMedia({audio:true});
     mic.getTracks().forEach(track=>track.stop());
     voiceStatus("Connecting to Sarah…");
+    reportCredential=await requestReportProof();
     const session=await voiceSdk.startSession({
       agentId:AGENT_ID,
       // Force the supported WebSocket transport for accurate browser-origin
@@ -234,10 +426,12 @@ async function startVoice(){
       // requests may be handled differently by ElevenLabs origin checks.
       // Keep ElevenLabs' domain allowlist and "Fail when Origin is missing" ON.
       connectionType:"websocket",
-      dynamicVariables:voiceVariables,
-      onConnect:()=>{
+      dynamicVariables:reportCredential?{...voiceVariables,demo_session_nonce:reportCredential.nonce}:voiceVariables,
+      onConnect:details=>{
         if(attempt!==activeAttempt)return;
         hasConnected=true;
+        activeCallId=typeof details?.conversationId==="string"?details.conversationId:
+          typeof details?.conversation_id==="string"?details.conversation_id:activeCallId;
         voiceStatus("Connected — Sarah can hear you. Speak naturally.");
       },
       onDisconnect:details=>{
@@ -247,8 +441,13 @@ async function startVoice(){
         voiceStarting=false;
         voiceButton(false);
         const reason=disconnectInfo(details);
-        voiceStatus(connectionError?"Connection failed: "+connectionError+" "+reason:
-          reason+" Check ElevenLabs → Conversations → the latest attempt for its reported failure reason.",true);
+        if(hasConnected&&!connectionError){
+          voiceStatus("Conversation ended. Preparing the agency view.");
+          showAgencyAfterCall(activeCallId,reportCredential);
+        }else{
+          voiceStatus(connectionError?"Connection failed: "+connectionError+" "+reason:
+            reason+" Check ElevenLabs → Conversations → the latest attempt for its reported failure reason.",true);
+        }
       },
       onModeChange:mode=>{
         if(attempt!==activeAttempt||disconnectedDuringSetup)return;
@@ -268,6 +467,7 @@ async function startVoice(){
       return;
     }
     voiceSession=session;
+    if(typeof session.getId==="function"&&!activeCallId)activeCallId=session.getId()||"";
     if(!hasConnected)voiceStatus("Session opened — waiting for Sarah to connect…");
     else voiceStatus("Connected — speak to Sarah now. Select End conversation when finished.");
   }catch(error){
@@ -301,6 +501,7 @@ form.addEventListener("submit",async event=>{
   $("demoListing").setCustomValidity("");
   if(!name)return;
   output.hidden=false;
+  resetAgencyView();
   button.disabled=true;button.textContent="Preparing your property…";
   // The SDK starts the conversation directly; no floating widget is required.
   $("briefingText").textContent="";

@@ -57,24 +57,59 @@ function displayedPrice(amount,currency){
 // Only look for a sale price by the *current listing's* own reference.
 // A loose global €-amount search can accidentally select another property's
 // price in the site's recommendations, which would be worse than no price.
+// Read asking prices from the exact property block, not nearby recommendations.
+// Some sites store the amount as rendered text, others in data attributes.
 function listingPriceNearReference(html,title){
   const ref=String(title||"").match(/\b(?:R\d{5,9}|MC\d{5,10})\b/i)?.[0];
   if(!ref)return null;
-  const readable=decodeTextEntities(html
+  const decoded=decodeTextEntities(String(html||""));
+  const readable=decoded
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ")
     .replace(/<!--[\s\S]*?-->/g," ")
-    .replace(/<[^>]+>/g," ")).replace(/\s+/g," ");
-  const escaped=ref; // Listing references are strictly alphanumeric.
-  const re=new RegExp("(?:Ref(?:erence)?\\s*[:#-]?\\s*"+escaped+"\\b|"+escaped+"\\b)","ig");
-  let match;
-  while((match=re.exec(readable))!==null){
-    const window=readable.slice(match.index+match[0].length, match.index+match[0].length+350);
-    const p=window.match(/(?:€\s*|EUR\s*)(\d[\d.,\s]{2,18})/i);
-    if(p){const amount=parsePriceAmount(p[1]);if(amount)return {amount,currency:"EUR",source:"Published listing text near the property reference"};}
+    .replace(/<[^>]+>/g," ").replace(/\s+/g," ");
+  const refPattern=new RegExp("\\b"+ref+"\\b","ig");
+  const pricePattern=/(?:€\s*|EUR\s*)(\d[\d.,\s]{2,18})/i;
+  const stop=/(?:more properties from the search results|similar properties|related properties|other properties you may like|back to search results)/i;
+  const nextId=/\b(?:R\d{5,9}|MC\d{5,10})\b/i;
+  const candidates=[];
+  let m;
+  while((m=refPattern.exec(readable))!==null){
+    let after=readable.slice(m.index+m[0].length,m.index+m[0].length+2600);
+    const stopIdx=after.search(stop);if(stopIdx>=0)after=after.slice(0,stopIdx);
+    const nextIdx=after.search(nextId);if(nextIdx>=0)after=after.slice(0,nextIdx);
+    const hit=pricePattern.exec(after);
+    if(hit){
+      const amount=parsePriceAmount(hit[1]);
+      // A price in the property's own first block can be used, but distant
+      // site-wide prices cannot. Extra cue required after the first 1800 chars.
+      if(amount && (hit.index<1800 || (hit.index<2400 && /\b(?:asking price|sale price|reduced|listed for)\b/i.test(after.slice(0,hit.index)))))
+        candidates.push({amount,dist:hit.index});
+    }
+    if(candidates.length>=8)break;
+  }
+  if(candidates.length){
+    candidates.sort((a,b)=>a.dist-b.dist);
+    const nearest=candidates[0];
+    if(candidates.some(x=>x.dist<500&&x.amount!==nearest.amount))return null;
+    return {amount:nearest.amount,currency:"EUR",source:"Published listing text near the property reference"};
+  }
+  // Structured price is sometimes embedded in page attributes rather than
+  // HTML text. Only trust numbers in the same bounded reference block.
+  const rawRefPattern=new RegExp("\\b"+ref+"\\b","ig");
+  while((m=rawRefPattern.exec(decoded))!==null){
+    const block=decoded.slice(m.index+ref.length,m.index+ref.length+3500);
+    const stopIdx=block.search(stop);const nextIdx=block.search(nextId);
+    const cutoff=Math.min(stopIdx>=0?stopIdx:block.length,nextIdx>=0?nextIdx:block.length);
+    const local=block.slice(0,cutoff);
+    const tagged=local.match(/(?:data-(?:price|sale-price|asking-price)|itemprop=["']price["'][^>]*content|["'](?:price|askingPrice|salePrice)["'])\s*(?:=|:)\s*["']?\s*([0-9][0-9.,]{3,15})/i);
+    const amount=tagged?parsePriceAmount(tagged[1]):null;
+    const euroCue=/(?:€|&euro;|&#8364;|EUR|["'](?:priceCurrency|currency)["']\s*:\s*["']EUR)/i.test(local);
+    if(amount&&euroCue)return {amount,currency:"EUR",source:"Listing price in page data near the property reference"};
   }
   return null;
 }
+
 function choosePropertyDescription(listing){
   const raw=listing.description||"";
   const boilerplate=/buy and sell your property|real estate agent on the costa del sol|the best spanish property for sale|welcome to the viva world|real estate specialists|search our properties|your trusted property partners/i.test(raw);
@@ -314,7 +349,7 @@ export async function onRequestPost({request,env}) {
     if(!allowlisted(listingUrl.hostname,env)) return no("Public listing research is currently in a limited pilot for supported agency websites. You can still speak with Sarah using the listing link.",403);
     const homeUrl=publicUrl(listingUrl.origin + "/");
     const cache=(typeof caches!=="undefined"&&caches.default)?caches.default:null;
-    const cacheKey=cache?await propertyCacheKey(listingUrl.href+"|parser-v3-pricefit"):null;
+    const cacheKey=cache?await propertyCacheKey(listingUrl.href+"|parser-v4-price-anchors"):null;
     if(cache){
       try{
         const hit=await cache.match(cacheKey);

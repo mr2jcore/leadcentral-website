@@ -241,6 +241,70 @@ async function requestReportProof(){
     }finally{clearTimeout(timeout);}
   }catch{return null;}
 }
+function signedScore(n){return typeof n==="number"&&Number.isFinite(n)?(n>0?"+":"")+n.toFixed(2):"—";}
+function secTime(s){const n=Math.max(0,Math.floor(Number(s)||0));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");}
+function renderNativeSentiment(report){
+  const s=report.sentiment,panel=$("agencySentiment");
+  if(!s||!["positive","neutral","negative"].includes(s.label)){panel.hidden=true;return;}
+  panel.hidden=false;
+  const mood=$("agencySentimentLabel");
+  mood.className="agency-sentiment-label "+s.label;
+  mood.textContent=s.label[0].toUpperCase()+s.label.slice(1)+" overall";
+  setAgencyText("agencyOverallSentiment",signedScore(s.overall_score));
+  setAgencyText("agencyOverallFrustration",signedScore(s.frustration_score));
+  const turns=Array.isArray(report.sentiment_turns)?report.sentiment_turns.slice(0,50):[];
+  const valid=turns.filter(t=>Number.isFinite(t.time_seconds)&&
+    (Number.isFinite(t.sentiment)||Number.isFinite(t.frustration)));
+  setAgencyText("agencySentimentTurns",s.scored_turns??valid.length);
+  const peak=valid.filter(t=>Number.isFinite(t.frustration)).reduce((best,t)=>
+    !best||t.frustration>best.frustration?t:best,null);
+  setAgencyText("agencyPeakFrustration",peak?
+    signedScore(peak.frustration)+" at "+secTime(peak.time_seconds):
+    signedScore(s.max_user_frustration));
+  const track=$("agencySentimentTrajectory");track.replaceChildren();
+  for(const t of valid){
+    const type=t.sentiment<0?"negative":t.sentiment>0?"positive":"neutral";
+    const turn=element("div",null,"agency-turn "+type);
+    turn.setAttribute("role","listitem");
+    turn.setAttribute("aria-label","At "+secTime(t.time_seconds)+
+      ", sentiment "+signedScore(t.sentiment)+", frustration "+signedScore(t.frustration));
+    turn.append(element("span",null,"agency-turn-dot"),
+      element("span",signedScore(t.sentiment),"agency-turn-score"),
+      element("span",secTime(t.time_seconds),"agency-turn-time"),
+      element("span","Frustration "+signedScore(t.frustration),"agency-turn-friction"));
+    track.append(turn);
+  }
+  track.hidden=!valid.length;
+  setAgencyText("agencySentimentReview",peak&&peak.frustration>0?
+    "Conversation review point: the highest measured frustration occurred near "+
+      secTime(peak.time_seconds)+" (score "+signedScore(peak.frustration)+
+      "). Review the exchange for possible friction, without assuming its cause.":"");
+}
+function renderEvaluationDetails(report){
+  const details=report.evaluation_details||{};
+  const box=$("agencyQualityDetails"),list=$("agencyEvaluationList");
+  const names={
+    rapport_built:"Rapport and listening",
+    search_criteria_uncovered:"Buyer search qualification",
+    advertised_listing_scope_and_next_step:"Listing scope and next action",
+    human_sales_handoff:"Sales handoff accuracy",
+    advertised_property_fit_handling:"Advertised property fit handling",
+    must_haves_and_dealbreakers_distinguished:"Must-haves versus dealbreakers"
+  };
+  list.replaceChildren();let visible=0;
+  for(const [key,label] of Object.entries(names)){
+    const x=details[key];if(!x)continue;visible++;
+    const card=element("div",null,"agency-eval-item");
+    const head=element("div");
+    head.append(element("strong",label),
+      element("span",x.result||"unknown","agency-eval-result "+(x.result||"unknown")));
+    card.append(head);
+    if(x.rationale)card.append(element("p",x.rationale));
+    list.append(card);
+  }
+  box.hidden=!visible;
+}
+
 function displayAgencyReport(report){
   const f=report.fields||{};
   lastAgencyReport=report;
@@ -259,6 +323,11 @@ function displayAgencyReport(report){
     "C_low_intent_or_browsing":"C · Lower priority","unscored_needs_review":"Not enough evidence to score"};
   setAgencyText("agencyLeadGrade",grades[f.lead_quality_grade]||(scored?"Lead priority":"Not enough evidence to score"));
   setAgencyText("agencyLeadReason",f.lead_score_reason,"The agent did not have enough supported evidence to explain a priority score.");
+  const audit=report.score_audit||{},auditEl=$("agencyScoreAudit");
+  auditEl.hidden=!audit.checked;
+  auditEl.textContent=audit.checked?
+    audit.corrected?"Scoring arithmetic reconciled to "+audit.total+" using the rubric components.":
+      "Score calculation verified from rubric components." : "";
   setAgencyText("agencyLeadStatus",status?("Priority: "+status):"Priority status not established");
   setAgencyText("agencyLeadConfidence",f.lead_score_confidence?("Confidence: "+f.lead_score_confidence):"Confidence: unknown");
   setAgencyText("agencyCompleteness",f.qualification_completeness?("Profile: "+f.qualification_completeness):"Profile completeness: unknown");
@@ -293,6 +362,8 @@ function displayAgencyReport(report){
   setAgencyText("agencyOpenQuestions",f.open_questions_for_agent,"No follow-up questions extracted.");
   setAgencyText("agencyHandoffBrief",f.agency_handoff_brief,"No handoff brief was produced.");
   setAgencyText("agencyNextAction",f.agency_follow_up_recommendation,"The human agent should review the conversation before proceeding.");
+  renderNativeSentiment(report);
+  renderEvaluationDetails(report);
   const checks=Object.values(report.evaluations||{});
   const successful=checks.filter(x=>x==="success").length;
   setAgencyText("agencyQualityChecks",checks.length?successful+" of "+checks.length+" conversation criteria passed":"Conversation evaluations not available");
@@ -356,6 +427,7 @@ function agencyBriefToText(report){
     "LEADCENTRAL — BUYER INTELLIGENCE / SALES HANDOFF",
     line("lead_score","Lead priority (0-100)"),line("lead_score_status","Score status"),
     line("lead_quality_grade","Priority grade"),line("lead_score_confidence","Score confidence"),
+    line("lead_score_reason","Reasoned lead-score calculation"),
     line("qualification_completeness","Profile completeness"),
     line("property_type_and_purpose","What"),line("target_neighborhoods","Where"),
     line("buying_timeline","When"),line("budget_range","Budget"),
@@ -373,6 +445,12 @@ function agencyBriefToText(report){
     line("open_questions_for_agent","Still to confirm"),
     "",line("agency_handoff_brief","Sales handoff brief"),
     line("agency_follow_up_recommendation","Recommended next action"),
+    ...(report.sentiment?[ 
+      "ElevenLabs buyer sentiment: "+report.sentiment.label+
+      "; overall score "+signedScore(report.sentiment.overall_score)+
+      "; frustration score "+signedScore(report.sentiment.frustration_score)+
+      ". Model estimate, interpret cautiously."
+    ]:[]),
     "Source: ElevenLabs post-call analysis. For human review; not sent to CRM."
   ].join("\n");
 }

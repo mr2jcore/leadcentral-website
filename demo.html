@@ -7,8 +7,8 @@
   <link rel="canonical" href="https://leadcentral.com/demo">
   <title>Buyer Intelligence Demo | Meet Sarah at Leadcentral</title>
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/demo.css?v=20261203-agencyview2">
-  <script defer src="/demo.js?v=20261203-agencyview4"></script>
+  <link rel="stylesheet" href="/demo.css?v=20261204-sentiment1">
+  <script defer src="/demo.js?v=20261204-sentiment1"></script>
   
 </head>
 <body>
@@ -138,6 +138,7 @@
             <p class="demo-number">BUYER PRIORITY · NOT A SALE PROBABILITY</p>
             <h3 id="agencyLeadGrade">Buyer priority</h3>
             <p id="agencyLeadReason"></p>
+            <p id="agencyScoreAudit" class="agency-score-audit" hidden></p>
             <div class="agency-chip-row">
               <span id="agencyLeadStatus" class="agency-chip"></span>
               <span id="agencyLeadConfidence" class="agency-chip"></span>
@@ -145,6 +146,25 @@
             </div>
           </div>
         </div>
+        <section class="agency-sentiment-panel" id="agencySentiment" aria-labelledby="agencySentimentTitle" hidden>
+          <div class="agency-sentiment-heading">
+            <div>
+              <p class="demo-number">BUYER EXPERIENCE · ELEVENLABS SENTIMENT</p>
+              <h3 id="agencySentimentTitle">How the conversation went</h3>
+            </div>
+            <span class="agency-sentiment-label" id="agencySentimentLabel">Not assessed</span>
+          </div>
+          <div class="agency-sentiment-metrics">
+            <div><span>Overall sentiment score</span><strong id="agencyOverallSentiment">—</strong></div>
+            <div><span>Overall frustration score</span><strong id="agencyOverallFrustration">—</strong></div>
+            <div><span>Highest frustration turn</span><strong id="agencyPeakFrustration">—</strong></div>
+            <div><span>Scored buyer turns</span><strong id="agencySentimentTurns">—</strong></div>
+          </div>
+          <p class="agency-trajectory-intro">Sentiment across the buyer’s individual turns <span>(model-generated; higher and lower values are not probabilities)</span></p>
+          <div id="agencySentimentTrajectory" class="agency-sentiment-trajectory" role="list" aria-label="Sentiment and frustration for each scored buyer turn"></div>
+          <p class="agency-sentiment-note" id="agencySentimentReview"></p>
+          <p class="agency-sentiment-disclaimer">ElevenLabs estimates sentiment from conversation analysis. Scores may misinterpret tone, accents, disagreement or impatience. Use this to review the interaction—not to judge the buyer, infer personality or alter lead priority.</p>
+        </section>
         <div class="agency-buyer-heading">
           <div><p class="demo-number">THE BUYER PROFILE</p><h3>What Sarah established</h3></div>
           <p>Confirmed details and honest gaps, not assumptions.</p>
@@ -182,9 +202,14 @@
           <div class="agency-next-action"><span>NEXT BEST ACTION</span><p id="agencyNextAction"></p></div>
         </div>
         <div class="agency-quality">
-          <div><p class="demo-number">CONVERSATION QUALITY CHECKS</p><p id="agencyQualityChecks"></p></div>
+          <div><p class="demo-number">SARAH’S CONVERSATION QUALITY CHECKS</p><p id="agencyQualityChecks"></p></div>
           <p id="agencyAnalysisVersion"></p>
         </div>
+        <details id="agencyQualityDetails" class="agency-evaluations" hidden>
+          <summary>View each quality evaluation and its explanation</summary>
+          <div id="agencyEvaluationList" class="agency-evaluation-list"></div>
+          <p>These are checks against Sarah’s instructions—not a measure of the buyer's likelihood to purchase or the buyer’s emotional state.</p>
+        </details>
         <p class="agency-view-disclaimer">Generated from this conversation by ElevenLabs. Priorities and property-fit judgments require human review. This public demonstration does not send records to an agency CRM.</p>
       </div>
     </section>

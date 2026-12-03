@@ -24,6 +24,21 @@ The visitor also explicitly agrees to an ElevenLabs voice demo (checkbox) and cl
 3. Browser renders a property briefing, and injects **name and public property context** into the ElevenLabs web voice widget through `dynamic-variables`. It also attempts `override-first-message` to personalize the opening.
 4. Visitor explicitly starts voice and grants microphone access. ElevenLabs processes conversation data. The prototype does not store a Leadcentral lead record, sales handoff or transcript.
 
+### Agency View — post-call buyer intelligence (December 2026)
+
+After an ElevenLabs browser voice call ends, the demo can now show a dedicated **Agency View** panel populated from that call's actual ElevenLabs post-call analysis. It includes buyer priority and scoring confidence, qualification completeness, what/where/when/budget/must-haves, buyer-confirmed reasons for clicking, advertised property fit, alternative-search direction, five conversation-quality evaluations, unanswered questions and a CRM-style handoff. The panel appears automatically after hangup, shows analysis-in-progress, and offers a retry if needed. No invented or browser-calculated lead scores.
+
+**Required production setup, not stored in GitHub:**
+
+1. In ElevenLabs, create a dedicated restricted API key with **ElevenAgents / Conversational AI: Read** (conversation-read / `CONVAI_READ`) access. Do not copy the key into the website source, a GitHub commit, or this README.
+2. In Cloudflare dashboard → Workers & Pages → Leadcentral Pages project → **Settings → Variables and Secrets** → **Production**, add a **secret** named exactly `ELEVENLABS_API_KEY` with that key as its encrypted value.
+3. Deploy or redeploy the production site after setting the secret. Optionally set a second encrypted secret `DEMO_RESULTS_SIGNING_KEY` (random 32+ characters) to isolate session-token signing from the API key. The server falls back to deriving its signing key from the server-only API key if this is omitted.
+4. Open `https://leadcentral.com/demo`, prepare a listing, complete a **new** voice call and check that the Agency View fills with data. Calls made before this update do not contain the session-specific authorization nonce and intentionally cannot be displayed through the public endpoint.
+
+Security: `POST /api/demo-session` mints an HMAC-signed short-lived browser credential. A random nonce is included among the **new** conversation's ElevenLabs dynamic variables. `POST /api/demo-results` retrieves one conversation server-side through the ElevenLabs API and releases only allowlisted analysis fields **after verifying** the token signature, expiry, exact agent, time window and nonce stored with that call. Neither ElevenLabs credentials nor the full transcript are exposed to browser visitors. Responses are marked no-store. Only the visitor's own completed call can populate their panel. The work email remains unsubmitted.
+
+The API is intentionally **unavailable until the Cloudflare secret is configured**. The Sarah voice demo still functions and the UI clearly reports that results are not connected. API requests are not sent from the browser directly to ElevenLabs. A public pilot should additionally deploy Cloudflare WAF / rate limiting; CRM writeback, lead retention, and privacy-consent/audit infrastructure are separate projects.
+
 ### ElevenLabs — REQUIRED agent settings
 
 The existing Sarah agent ID is `agent_6601m86c2nmaf7x8cqe64kzv7j4j`. The website is linked to this agent but **connection has not yet been verified in a live browser session**.

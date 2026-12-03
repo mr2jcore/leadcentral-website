@@ -4,7 +4,8 @@
 import {json,configured,verifyProof,DEMO_AGENT_ID} from "../_lib/demo-auth.js";
 const FIELDS=[
   "property_type_and_purpose","target_neighborhoods","buying_timeline","budget_range",
-  "must_haves_and_nice_haves","listing_interest_scope","alternative_options_permission",
+  "must_haves_and_nice_haves","property_type_preferences","hard_feature_requirements",
+  "listing_interest_scope","alternative_options_permission",
   "buyer_attraction_profile","alternative_search_direction",
   "lead_score","lead_score_status","lead_quality_grade","lead_score_reason",
   "lead_score_confidence","lead_score_rubric_version","qualification_completeness",
@@ -109,6 +110,28 @@ export async function onRequestPost({request,env}){
     else if(typeof val==="number"&&Number.isFinite(val))fields[key]=val;
     else if(typeof val==="boolean")fields[key]=val;
   }
+  // Numeric grade is a deterministic representation of the lead score,
+  // not a separate opinion. Normalize contradictory LLM grade/score pairs.
+  if(fields.lead_score_status==="unscored"){
+    fields.lead_quality_grade="unscored_needs_review";
+  }else if(Number.isInteger(fields.lead_score) &&
+    fields.lead_score>=0 && fields.lead_score<=100 &&
+    ["supported","provisional"].includes(fields.lead_score_status)){
+    fields.lead_quality_grade=fields.lead_score>=80?"A_high_intent":
+      fields.lead_score>=55?"B_medium_intent":"C_low_intent_or_browsing";
+  }
+
+  // The original listing price is SOURCE DATA, not a financial guess.
+  // Some post-call extractors omitted it despite its presence in ElevenLabs'
+  // per-conversation dynamic research briefing; faithfully carry it forward.
+  const sourceBrief=String(call.conversation_initiation_client_data?.dynamic_variables?.research_context||"");
+  const sourcePrice=sourceBrief.match(/Advertised asking price:\s*(€\s*[0-9][0-9,.]*)\s*;/i);
+  if(sourcePrice){
+    const val=sourcePrice[1].trim();
+    fields.advertised_asking_price_evidence=val+
+      " (public asking price in the exact listing's source briefing; verify current price)";
+  }
+
   // Wait for the core analysis: do not show incomplete/invented scores.
   if(!("lead_score_status" in fields)||!("agency_handoff_brief" in fields))
     return json({status:"processing",message:"Qualification analysis is still being finalized."});

@@ -7,8 +7,8 @@
   <link rel="canonical" href="https://leadcentral.com/demo">
   <title>Buyer Intelligence Demo | Meet Sarah at Leadcentral</title>
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/demo.css?v=20261202-sdk1">
-  <script defer src="/demo.js?v=20261203-pricefit2"></script>
+  <link rel="stylesheet" href="/demo.css?v=20261203-agencyview1">
+  <script defer src="/demo.js?v=20261203-agencyview1"></script>
   
 </head>
 <body>
@@ -26,7 +26,7 @@
       <h1>Give Sarah a listing.<br><em>Then put her to the test.</em></h1>
       <p class="demo-lede">You're the agency owner. Choose a property you know, then play the buyer. See how Sarah discovers what made someone click, what actually matters to them and how that becomes intelligence your sales team can use—not just a basic qualification checklist.</p>
       <div class="demo-hero-points">
-        <span><b>01</b> Choose your property</span><span><b>02</b> Prepare the briefing</span><span><b>03</b> Speak to Sarah</span>
+        <span><b>01</b> Choose your property</span><span><b>02</b> Prepare the briefing</span><span><b>03</b> Speak to Sarah</span><span><b>04</b> See the buyer intelligence</span>
       </div>
     </div>
     <aside class="demo-orb-card" aria-label="Meet Sarah">
@@ -59,7 +59,7 @@
           <span>I agree to start an AI voice demonstration. My name and the public listing information will be shared with ElevenLabs for the conversation; my microphone will only activate when I start the call.</span>
         </label>
         <button id="prepareBtn" class="primary demo-submit" type="submit">Prepare my voice demo <span aria-hidden="true">→</span></button>
-        <p class="demo-privacy">Your work email is not submitted or saved in this prototype. Listing research is performed server-side for supported sites. Calls are processed by ElevenLabs and may be logged by the service. No SMS or WhatsApp messages will be sent.</p>
+        <p class="demo-privacy">Your work email is not submitted or saved in this prototype. Listing research is server-side; calls and post-call analysis are processed by ElevenLabs. If enabled, Agency View retrieves only your own call’s analyzed fields for display. Nothing is sent to a CRM. Use demo information rather than sensitive personal details.</p>
       </form>
     </div>
     <div class="demo-explainer">
@@ -71,7 +71,7 @@
         <article><span class="step-index">03</span><div><h3>Build the buyer profile and check property fit</h3><p>Clarify what, where, when, budget and must-haves. Compare those requirements with the advertised property and learn whether the buyer welcomes alternatives.</p></div></article>
         <article><span class="step-index">04</span><div><h3>Prepare the human sales handoff</h3><p>Post-call analysis separates buyer priority (0–100) from advertised-property fit, records confirmed facts and missing answers, and recommends the next step for the agency.</p></div></article>
       </div>
-      <div class="demo-truth"><strong>What you can test here:</strong> Sarah’s property-led buyer conversation. Priority scoring, property-fit assessment and sales-handoff fields are configured in ElevenLabs after the call; the demo page does not display those results. Direct CRM delivery requires separate agency integration and is not connected here. If property research is incomplete, Sarah must say so rather than invent facts or prices.</div>
+      <div class="demo-truth"><strong>What you can test here:</strong> Sarah’s property-led buyer conversation. After the call, an <strong>Agency View</strong> can reveal ElevenLabs’ actual buyer profile, priority score, property-fit assessment and sales handoff when the secure results connection is enabled. This public demo does not send information to an agency CRM. If research is incomplete, Sarah must not invent facts or prices.</div>
     </div>
   </section>
   <section class="demo-workspace wrap" id="demoOutput" hidden>
@@ -106,6 +106,87 @@
         <details class="demo-brief-details"><summary>Show the research passed to Sarah</summary><pre id="briefingText"></pre><button type="button" class="outline" id="copyBriefing">Copy research notes</button></details>
       </section>
     </div>
+
+    <section class="agency-view" id="agencyView" hidden aria-labelledby="agencyViewTitle">
+      <div class="agency-view-heading">
+        <div>
+          <p class="demo-number">04 / AGENCY VIEW · POST-CALL INTELLIGENCE</p>
+          <h2 id="agencyViewTitle">From a conversation to a sales-ready buyer brief.</h2>
+          <p>This is what the sales team should understand before picking up the phone. Drawn from the conversation you just had with Sarah.</p>
+        </div>
+        <span class="agency-view-marker">BUILT FROM YOUR CALL</span>
+      </div>
+      <div class="agency-analysis-state" id="analysisPending" role="status" aria-live="polite">
+        <span class="agency-loader" aria-hidden="true"></span>
+        <div><strong id="analysisPendingTitle">Sarah is preparing the agency brief…</strong>
+          <p id="analysisPendingText">Waiting for ElevenLabs to finish analyzing the call and calculate your lead priority.</p>
+        </div>
+      </div>
+      <div class="agency-analysis-state agency-analysis-unavailable" id="analysisUnavailable" hidden role="status" aria-live="polite">
+        <div><strong>Agency View isn't available for this call yet.</strong>
+          <p id="analysisUnavailableText">We couldn't retrieve this conversation's post-call analysis.</p>
+        </div>
+        <button type="button" class="outline" id="retryAnalysis" hidden>Check again</button>
+      </div>
+      <div id="analysisReady" hidden>
+        <div class="agency-score-panel">
+          <div class="agency-score-dial" id="leadScoreDial" aria-label="Lead priority score">
+            <strong id="leadScoreValue">—</strong><span id="leadScoreOutOf">/ 100</span>
+          </div>
+          <div class="agency-score-context">
+            <p class="demo-number">BUYER PRIORITY · NOT A SALE PROBABILITY</p>
+            <h3 id="agencyLeadGrade">Buyer priority</h3>
+            <p id="agencyLeadReason"></p>
+            <div class="agency-chip-row">
+              <span id="agencyLeadStatus" class="agency-chip"></span>
+              <span id="agencyLeadConfidence" class="agency-chip"></span>
+              <span id="agencyCompleteness" class="agency-chip"></span>
+            </div>
+          </div>
+        </div>
+        <div class="agency-buyer-heading">
+          <div><p class="demo-number">THE BUYER PROFILE</p><h3>What Sarah established</h3></div>
+          <p>Confirmed details and honest gaps, not assumptions.</p>
+        </div>
+        <dl class="agency-buyer-facts" id="agencyBuyerFacts"></dl>
+        <div class="agency-insights-grid">
+          <article class="agency-insight-card">
+            <div class="agency-insight-label">WHY THE BUYER CLICKED</div>
+            <h3>The attraction</h3>
+            <p id="agencyAttraction"></p>
+          </article>
+          <article class="agency-insight-card">
+            <div class="agency-insight-label">ADVERTISED LISTING</div>
+            <h3>Property fit</h3>
+            <p class="agency-fit-status" id="agencyPropertyFitStatus"></p>
+            <p id="agencyPropertyFitReason"></p>
+          </article>
+          <article class="agency-insight-card">
+            <div class="agency-insight-label">WHEN OTHER PROPERTIES ARE WELCOME</div>
+            <h3>Search direction</h3>
+            <p id="agencyAlternativeDirection"></p>
+          </article>
+          <article class="agency-insight-card">
+            <div class="agency-insight-label">INFORMATION STILL TO VERIFY</div>
+            <h3>Open questions</h3>
+            <p id="agencyOpenQuestions"></p>
+          </article>
+        </div>
+        <div class="agency-handoff-card">
+          <div class="agency-handoff-head">
+            <div><p class="demo-number">THE HUMAN AGENT'S HANDOFF</p><h3>Ready for the next conversation.</h3></div>
+            <button type="button" class="outline" id="copyAgencyBrief">Copy buyer brief</button>
+          </div>
+          <p id="agencyHandoffBrief"></p>
+          <div class="agency-next-action"><span>NEXT BEST ACTION</span><p id="agencyNextAction"></p></div>
+        </div>
+        <div class="agency-quality">
+          <div><p class="demo-number">CONVERSATION QUALITY CHECKS</p><p id="agencyQualityChecks"></p></div>
+          <p id="agencyAnalysisVersion"></p>
+        </div>
+        <p class="agency-view-disclaimer">Generated from this conversation by ElevenLabs. Priorities and property-fit judgments require human review. This public demonstration does not send records to an agency CRM.</p>
+      </div>
+    </section>
   </section>
 </main>
 <footer><div class="wrap bar"><a class="brand" href="/"><i aria-hidden="true"></i>Leadcentral</a><a href="/">Back to homepage</a></div></footer>

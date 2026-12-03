@@ -314,7 +314,7 @@ export async function onRequestPost({request,env}) {
     if(!allowlisted(listingUrl.hostname,env)) return no("Public listing research is currently in a limited pilot for supported agency websites. You can still speak with Sarah using the listing link.",403);
     const homeUrl=publicUrl(listingUrl.origin + "/");
     const cache=(typeof caches!=="undefined"&&caches.default)?caches.default:null;
-    const cacheKey=cache?await propertyCacheKey(listingUrl.href+"|parser-v2"):null;
+    const cacheKey=cache?await propertyCacheKey(listingUrl.href+"|parser-v3-pricefit"):null;
     if(cache){
       try{
         const hit=await cache.match(cacheKey);

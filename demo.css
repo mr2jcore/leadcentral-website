@@ -273,3 +273,6 @@
   .demo-reveal-bridge{margin-top:55px}
 }
 @media(prefers-reduced-motion:reduce){.primary,.outline{transition:none}}
+
+/* Price provenance belongs on its own line, never fused to the amount. */
+.demo-property-info .property-price-note{display:block;margin-top:6px;line-height:1.55;letter-spacing:0;font-size:12px;color:#7a869d}

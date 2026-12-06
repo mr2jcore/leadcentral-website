@@ -202,6 +202,15 @@ function extractJsonLd(result, raw, base) {
       if (Array.isArray(v)) { for (const item of v.slice(0, 20)) visit(item, depth + 1); return; }
       if (v.name && !result.structuredName) result.structuredName = text(v.name).slice(0,200);
       if (v.description && !result.structuredDescription) result.structuredDescription = text(v.description);
+      // A logo is agency identity, not a listing photo. Only use one attached
+      // to an Organization/RealEstateAgent/LocalBusiness schema node.
+      const typ=Array.isArray(v["@type"])?v["@type"].join(" "):String(v["@type"]||"");
+      if(/Organization|RealEstateAgent|LocalBusiness/i.test(typ)&&v.logo&&!result.logo){
+        const rawLogo=typeof v.logo==="string"?v.logo:
+          typeof v.logo==="object"?(v.logo.url||v.logo.contentUrl||""):"";
+        const logo=absoluteAsset(rawLogo,base);
+        if(logo)result.logo=logo;
+      }
       const schemaType=String(v["@type"]||"");
       if(/\bOffer\b/i.test(schemaType)&&v.price&&!result.structuredPrice){
         const amount=parsePriceAmount(v.price);
@@ -230,12 +239,16 @@ function extractJsonLd(result, raw, base) {
 }
 async function parseHtml(html, base) {
   const data = { title:"", siteName:"", description:"", structuredName:"", structuredDescription:"",
-    location:"", images:[], highlights:[], aboutHref:"", pageTitle:"", scripts:[], priceMeta:"", priceCurrency:"", structuredPrice:null };
+    location:"", images:[], logo:"", highlights:[], aboutHref:"", pageTitle:"", scripts:[], priceMeta:"", priceCurrency:"", structuredPrice:null };
   let scriptBuffer = "";
   const addImage = (raw, alt) => {
     const url = absoluteAsset(raw, base);
     if (url && data.images.length < 12 && !data.images.some(i=>i.url===url))
       data.images.push({url,alt:text(alt).slice(0,140)});
+  };
+  const addLogo = raw => {
+    const candidate=absoluteAsset(raw,base);
+    if(candidate&&!data.logo)data.logo=candidate;
   };
   const rewriter = new HTMLRewriter()
     .on("meta", { element(e) {
@@ -247,6 +260,7 @@ async function parseHtml(html, base) {
       if (["product:price:amount","og:price:amount","product:sale_price:amount"].includes(key)&&!data.priceMeta) data.priceMeta=text(val);
       if (["product:price:currency","og:price:currency"].includes(key)&&!data.priceCurrency) data.priceCurrency=text(val).toUpperCase();
       if (["og:image","twitter:image"].includes(key)) addImage(val,"Property photograph");
+      if (["og:logo","logo","twitter:logo"].includes(key)) addLogo(val);
       if (["geo.placename","place:location:city"].includes(key) && !data.location) data.location=text(val);
     }})
     .on("title", { text(t) { data.pageTitle += t.text.slice(0,300); } })
@@ -257,7 +271,10 @@ async function parseHtml(html, base) {
       }
     }})
     .on("img", { element(e) {
-      addImage(e.getAttribute("src") || e.getAttribute("data-src"),e.getAttribute("alt"));
+      const imageSrc=e.getAttribute("data-src")||e.getAttribute("src");
+      addImage(imageSrc,e.getAttribute("alt"));
+      const attrs=[e.getAttribute("alt"),e.getAttribute("class"),e.getAttribute("id"),imageSrc].filter(Boolean).join(" ");
+      if(/(?:^|[\s/_-])(?:logo|brandmark|site-logo|header-logo)(?:[\s._/-]|$)/i.test(attrs))addLogo(imageSrc);
     }})
     .on("a[href]", { element(e) {
       const href=e.getAttribute("href") || "";
@@ -311,7 +328,7 @@ function makeBriefing({url,property,agency,localResearch}) {
   const lines=[
     "LEADCENTRAL PROPERTY CALL BRIEF — PREPARATION ONLY",
     "Recipient name: {{buyer_name}} (provided at call time, never guessed)",
-    "Opening suggestion: Hello {{buyer_name}}, I'm Sarah from Leadcentral. You wanted to explore the property at " +
+    "Opening suggestion (Leadcentral role-play): Hello {{buyer_name}}, I'm Sarah, a Leadcentral AI assistant demonstrating a buyer follow-up for the agency whose listing you viewed. You enquired about the property at " +
       (property.location || "the listing you shared") +
       ". Is now still a good time for a short demonstration?",
     "Property: " + (property.title || "Listing title unavailable"),
@@ -330,7 +347,7 @@ function makeBriefing({url,property,agency,localResearch}) {
     "If the buyer states a firm maximum below the advertised price, note the mismatch without calling the buyer a poor lead; prioritize finding out whether they want alternatives.",
     "Do not treat search snippets as verified facts. Only mention claims with verified sources and dates.",
     "Ask natural follow-ups about objectives, preferred location, budget, timing and must-haves.",
-    "Mention the property accurately and politely disclose that you are an AI assistant.",
+    "Mention the property accurately. Be transparent that you are Sarah, a Leadcentral AI assistant in an agency follow-up demonstration. Never imply the agency is already a Leadcentral customer.",
     "Do not claim to have viewed images unless a vision-enabled system has actually analyzed them.",
     "Keep the call concise, respectful and grounded in the buyer's answers."
   ];
@@ -349,7 +366,7 @@ export async function onRequestPost({request,env}) {
     if(!allowlisted(listingUrl.hostname,env)) return no("Public listing research is currently in a limited pilot for supported agency websites. You can still speak with Sarah using the listing link.",403);
     const homeUrl=publicUrl(listingUrl.origin + "/");
     const cache=(typeof caches!=="undefined"&&caches.default)?caches.default:null;
-    const cacheKey=cache?await propertyCacheKey(listingUrl.href+"|parser-v5-clarified-price-status"):null;
+    const cacheKey=cache?await propertyCacheKey(listingUrl.href+"|parser-v6-agency-logo"):null;
     if(cache){
       try{
         const hit=await cache.match(cacheKey);
@@ -383,11 +400,12 @@ export async function onRequestPost({request,env}) {
       images:listing.images
     };
     let agency={name:listing.siteName || listingUrl.hostname,domain:listingUrl.hostname,
-      description:"",highlights:[],sources:[]};
+      logo:listing.logo||"",description:"",highlights:[],sources:[]};
     try {
       const home=await parseHtml(await getPublicPage(homeUrl),homeUrl.href);
       agency={name:home.siteName || listing.siteName || home.title || listingUrl.hostname,
-        domain:listingUrl.hostname,description:home.description,highlights:home.highlights.slice(0,5),
+        domain:listingUrl.hostname,logo:home.logo||listing.logo||"",
+        description:home.description,highlights:home.highlights.slice(0,5),
         sources:[homeUrl.href]};
       if(home.aboutHref && home.aboutHref!==listingUrl.href) {
         try {

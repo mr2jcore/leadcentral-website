@@ -192,15 +192,15 @@ function voiceStatus(message,isError=false){
 function voiceButton(isLive=false){
   const button=$("startSarah");
   button.disabled=voiceStarting||!voiceVariables;
-  button.textContent=isLive?"End conversation":"Start speaking with Sarah";
-  button.setAttribute("aria-label",isLive?"End the voice conversation with Sarah":"Start a voice conversation with Sarah");
+  button.textContent=isLive?"End conversation":"Begin buyer conversation";
+  button.setAttribute("aria-label",isLive?"End the voice conversation with Sarah":"Begin the buyer role-play conversation with Sarah");
 }
 function prepareVoice(name,listingUrl,data){
   voiceVariables=callVariables(name,listingUrl,data);
   lastBriefing=voiceVariables.research_context;
   $("briefingText").textContent=lastBriefing;
   voiceButton(false);
-  voiceStatus("Your property is prepared. Press Start speaking with Sarah to allow microphone access.");
+  voiceStatus("Your property scenario is ready. Select Begin buyer conversation to allow microphone access.");
 }
 function voiceError(error){
   const raw=typeof error==="string" ? error :
@@ -651,7 +651,7 @@ form.addEventListener("submit",async event=>{
     displayResult(data,url.href);
     const warnings=(data.warnings||[]).slice(0,2).join("; ");
     showState(warnings?"Research prepared with gaps: "+warnings:
-      "Listing research prepared. Start a conversation when you're ready.",Boolean(warnings));
+      "Your buyer scenario is ready. Start the conversation when you're ready.",Boolean(warnings));
   }catch(err){
     displayResult(null,url.href);
     showState("Research unavailable: "+(err.name==="AbortError"?"The listing took too long to respond.":err.message)+

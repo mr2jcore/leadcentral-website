@@ -287,7 +287,7 @@ async function parseHtml(html, base) {
       if(/(?:^|[\s/_-])(?:logo|brandmark|site-logo|header-logo)(?:[\s._/-]|$)/i.test(attrs))addLogo(imageSrc);
     }})
     .on('main [class*="gallery"] img, [class*="property-gallery"] img, [class*="listing-gallery"] img, [class*="property-slider"] img, [class*="property-images"] img, [data-testid*="gallery"] img, [class*="fotorama"] img, [class*="lightbox"] img', { element(e) {
-      const src=e.getAttribute("data-src")||e.getAttribute("data-lazy-src")||e.getAttribute("data-original")||e.getAttribute("src");
+      const src=e.getAttribute("data-lazy-img")||e.getAttribute("data-src")||e.getAttribute("data-lazy-src")||e.getAttribute("data-original")||e.getAttribute("src");
       addImage(src,e.getAttribute("alt"),"gallery",Number(e.getAttribute("width"))||0,Number(e.getAttribute("height"))||0,e.getAttribute("class")||"");
     }})
     .on("a[href]", { element(e) {

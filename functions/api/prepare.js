@@ -285,6 +285,18 @@ async function parseHtml(html, base) {
       const imageSrc=e.getAttribute("data-src")||e.getAttribute("data-lazy-src")||e.getAttribute("src");
       const attrs=[e.getAttribute("alt"),e.getAttribute("class"),e.getAttribute("id"),imageSrc].filter(Boolean).join(" ");
       if(/(?:^|[\s/_-])(?:logo|brandmark|site-logo|header-logo)(?:[\s._/-]|$)/i.test(attrs))addLogo(imageSrc);
+      // YourViva's carousel stores its genuine listing photos in data-lazy,
+      // while src points at the SAME temporary loading thumbnail on each item.
+      // Accept only its explicit property photo CDN path and a listing-gallery alt.
+      const photo=e.getAttribute("data-lazy");
+      const alt=e.getAttribute("alt")||"";
+      if(photo && /(?:hero image|property (?:image|photo))/i.test(alt)){
+        try {
+          const u=new URL(photo);
+          if(u.hostname==="cdn.resales-online.com"&&u.pathname.includes("/properties/"))
+            addImage(photo,alt,"property-image");
+        }catch{}
+      }
     }})
     .on('main [class*="gallery"] img, [class*="property-gallery"] img, [class*="listing-gallery"] img, [class*="property-slider"] img, [class*="property-images"] img, [data-testid*="gallery"] img, [class*="fotorama"] img, [class*="lightbox"] img, .listing-media-imgs img, .listing-media-img-link img, .js-gallery-popup.mod-carousel img', { element(e) {
       const src=e.getAttribute("data-lazy")||e.getAttribute("data-lazy-img")||e.getAttribute("data-src")||e.getAttribute("data-lazy-src")||e.getAttribute("data-original")||e.getAttribute("src");
@@ -311,7 +323,7 @@ async function parseHtml(html, base) {
   data.highlights=data.highlights.filter(t=>t!==data.description && t!==data.title &&
     !/fill in this form|we will get back to you|contact us|looking for the best|let us know what you are looking for/i.test(t)).slice(0,7);
   data.images=data.images.filter((img,i,all)=>isPropertyPhoto(img) && all.findIndex(x=>x.url===img.url)===i)
-    .sort((a,b)=>({gallery:0,"property-schema":1,"property-preview":2}[a.source]??3)-({gallery:0,"property-schema":1,"property-preview":2}[b.source]??3))
+    .sort((a,b)=>({gallery:0,"property-image":1,"property-schema":2,"property-preview":3}[a.source]??4)-({gallery:0,"property-image":1,"property-schema":2,"property-preview":3}[b.source]??4))
     .slice(0,8);
   delete data.scripts;
   return data;

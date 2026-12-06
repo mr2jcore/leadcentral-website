@@ -140,6 +140,73 @@ function isPropertyPhoto(image){
   return ["gallery","property-schema","property-preview","property-image"].includes(image.source);
 }
 
+// Agency website adapters: each supported site has a tested image source.
+// Keep these strategies server-side so future listings from the same agency
+// reuse what we learned, instead of relying on the first <img> elements.
+function listingPhotosFromSite(html, listingUrl) {
+  const host=listingUrl.hostname.toLowerCase().replace(/^www\./,"");
+  const images=[];
+  const seen=new Set();
+  const attr=(tag,name)=>{
+    const re=new RegExp("\\b"+name+"\\s*=\\s*([\"'])(.*?)\\1","i");
+    return decodeTextEntities(re.exec(tag)?.[2]||"");
+  };
+  const append=(raw,alt,source)=>{
+    const url=absoluteAsset(raw,listingUrl.href);
+    if(!url||seen.has(url)||images.length>=8)return;
+    seen.add(url);
+    images.push({url,alt:alt||"Photograph from original property listing",source});
+  };
+  if(host==="yourviva.com"){
+    // YourViva (OctoberCMS): src is a repeating loading thumbnail;
+    // data-lazy contains the actual Resales Online property gallery photo.
+    // The alt identifies the listing and the images share one property hash.
+    const expectedRef=listingUrl.pathname.match(/r\d{5,9}/i)?.[0]||"";
+    const tags=html.match(/<img\b[^>]*>/gi)||[];
+    const candidate=[];
+    for(const tag of tags){
+      const alt=attr(tag,"alt");
+      const source=attr(tag,"data-lazy");
+      if(!/hero image/i.test(alt)||!source)continue;
+      try{
+        const u=new URL(source);
+        if(u.hostname!=="cdn.resales-online.com"||!/^\/public\/[^/]+\/properties\/[a-f0-9]{20,}\/w\d+\//i.test(u.pathname))continue;
+        const propertyId=u.pathname.match(/\/properties\/([a-f0-9]+)\//i)?.[1];
+        const idx=Number(alt.match(/hero image\s*(\d+)/i)?.[1]||0);
+        candidate.push({source,alt,propertyId,idx});
+      }catch{}
+    }
+    const primary=candidate[0]?.propertyId;
+    for(const p of candidate.filter(x=>x.propertyId===primary).sort((a,b)=>a.idx-b.idx)){
+      append(p.source,p.alt,"yourviva-gallery");
+    }
+    return images;
+  }
+  if(host==="marbellaco.com"){
+    // Marbella & Co (Bootstrap): specific #LuxuryCarousel photographs are
+    // real URLs on Resales Online's media-feed-v2, not ordinary page assets.
+    const start=html.indexOf('id="LuxuryCarousel"');
+    if(start<0)return images;
+    const ending=html.indexOf("</main>",start);
+    const section=html.slice(start,ending>start?ending:start+45000);
+    for(const tag of section.match(/<img\b[^>]*>/gi)||[]){
+      const klass=attr(tag,"class");
+      const alt=attr(tag,"alt");
+      const raw=attr(tag,"src");
+      if(!/\bcarousel-img\b/.test(klass)||!/\b\d+\/\d+\b/.test(alt))continue;
+      try{
+        const u=new URL(raw);
+        if(!["media-feed-v2.resales-online.com","media-feed.resales-online.com"].includes(u.hostname))continue;
+        if(!/\/live\/ShowFeedImage\.asp$/i.test(u.pathname)||!/^P\d+$/i.test(u.searchParams.get("Id")||""))continue;
+        append(raw,alt,"marbellaco-carousel");
+      }catch{}
+    }
+    return images;
+  }
+  // Unknown sources are deliberately not mixed with agency logos or flags.
+  return [];
+}
+
 function publicUrl(raw) {
   let u;
   try { u = new URL(raw); } catch { throw Error("Use a valid https:// listing URL."); }
@@ -425,7 +492,7 @@ export async function onRequestPost({request,env}) {
       highlights:listing.highlights.slice(0,7),
       location:listing.location || possibleLocationFromTitle(listing.title),
       locationSource:listing.location ? "Site metadata" : possibleLocationFromTitle(listing.title) ? "Inferred from listing title — not independently verified" : "Unavailable",
-      images:listing.images
+      images:listingPhotosFromSite(listingHtml,listingUrl)
     };
     let agency={name:listing.siteName || listingUrl.hostname,domain:listingUrl.hostname,
       logo:listing.logo||"",description:"",highlights:[],sources:[]};

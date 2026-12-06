@@ -123,11 +123,21 @@ function choosePropertyDescription(listing){
 }
 
 function isPropertyPhoto(image){
+  // The host page includes logos, flags and language icons alongside photos.
+  // Never treat arbitrary <img> tags as verified listing photographs.
   const alt=(image.alt||"").toLowerCase();
-  const url=(image.url||"").toLowerCase();
-  if(/logo|favicon|brandmark|icon|sprite|placeholder|avatar|flag|badge|trustpilot|whatsapp|facebook|instagram/.test(url))return false;
-  if(/logo|agency logo|profile|advert|banner|cookie|facebook|instagram/.test(alt))return false;
-  return true;
+  let path="";
+  try{path=decodeURIComponent(new URL(image.url).pathname).toLowerCase();}catch{return false;}
+  const filename=path.split("/").pop()||"";
+  const evidence=(alt+" "+path+" "+String(image.className||"")).toLowerCase();
+  if(/logo|logotipo|favicon|brandmark|brand[-_]?identity|sprite|placeholder|avatar|badge|trustpilot|whatsapp|facebook|instagram|youtube|pinterest|twitter|language|nationality|currency|rating|cookie|advert|banner|social[-_]?media|watermark/.test(evidence))return false;
+  if(/(?:^|[-_./])(?:uk|gb|en|eng|english|british|es|spanish|fr|de|it|sv|flag)(?:[-_./]|$)/.test(filename))return false;
+  if(/(?:^|[-_./])(?:viva|yourviva)(?:[-_./]|$)/.test(filename))return false;
+  if(/\.svg(?:$|\?)/.test(image.url.toLowerCase()))return false;
+  if(image.width>0&&image.height>0&&(image.width<320||image.height<180))return false;
+  // A real listing photo must be tied to the listing's gallery/structured
+  // property imagery or be the primary social preview (which must pass filters).
+  return ["gallery","property-schema","property-preview","property-image"].includes(image.source);
 }
 
 function publicUrl(raw) {
@@ -224,10 +234,11 @@ function extractJsonLd(result, raw, base) {
         if (parts.length) result.location = parts.join(", ").slice(0, 170);
       }
       const imgs = v.image || v.images || v.photo;
+      const isPropertyNode=/RealEstateListing|Residence|Apartment|House|SingleFamilyResidence|Product|RealEstateProperty|Accommodation|Place|Offer|ItemPage/i.test(typ);
       const add = x => {
         const str = typeof x === "string" ? x : x && typeof x === "object" ? x.url || x.contentUrl : null;
         const url = absoluteAsset(str, base);
-        if (url && result.images.length < 12) result.images.push({ url, alt:"Property listing image" });
+        if (url && result.images.length < 20 && isPropertyNode) result.images.push({ url, alt:"Property listing image",source:"property-schema" });
       };
       if (Array.isArray(imgs)) imgs.slice(0,12).forEach(add); else if (imgs) add(imgs);
       for (const key of ["@graph", "mainEntity", "itemOffered", "offers", "provider","seller","location","geo"]) {
@@ -241,10 +252,10 @@ async function parseHtml(html, base) {
   const data = { title:"", siteName:"", description:"", structuredName:"", structuredDescription:"",
     location:"", images:[], logo:"", highlights:[], aboutHref:"", pageTitle:"", scripts:[], priceMeta:"", priceCurrency:"", structuredPrice:null };
   let scriptBuffer = "";
-  const addImage = (raw, alt) => {
+  const addImage = (raw, alt, source, width=0, height=0, className="") => {
     const url = absoluteAsset(raw, base);
-    if (url && data.images.length < 12 && !data.images.some(i=>i.url===url))
-      data.images.push({url,alt:text(alt).slice(0,140)});
+    if (url && data.images.length < 45 && !data.images.some(i=>i.url===url))
+      data.images.push({url,alt:text(alt).slice(0,140),source,width,height,className});
   };
   const addLogo = raw => {
     const candidate=absoluteAsset(raw,base);
@@ -259,7 +270,7 @@ async function parseHtml(html, base) {
       if (key === "og:site_name" && !data.siteName) data.siteName=text(val);
       if (["product:price:amount","og:price:amount","product:sale_price:amount"].includes(key)&&!data.priceMeta) data.priceMeta=text(val);
       if (["product:price:currency","og:price:currency"].includes(key)&&!data.priceCurrency) data.priceCurrency=text(val).toUpperCase();
-      if (["og:image","twitter:image"].includes(key)) addImage(val,"Property photograph");
+      if (["og:image","twitter:image"].includes(key)) addImage(val,"Listing preview","property-preview");
       if (["og:logo","logo","twitter:logo"].includes(key)) addLogo(val);
       if (["geo.placename","place:location:city"].includes(key) && !data.location) data.location=text(val);
     }})
@@ -271,10 +282,13 @@ async function parseHtml(html, base) {
       }
     }})
     .on("img", { element(e) {
-      const imageSrc=e.getAttribute("data-src")||e.getAttribute("src");
-      addImage(imageSrc,e.getAttribute("alt"));
+      const imageSrc=e.getAttribute("data-src")||e.getAttribute("data-lazy-src")||e.getAttribute("src");
       const attrs=[e.getAttribute("alt"),e.getAttribute("class"),e.getAttribute("id"),imageSrc].filter(Boolean).join(" ");
       if(/(?:^|[\s/_-])(?:logo|brandmark|site-logo|header-logo)(?:[\s._/-]|$)/i.test(attrs))addLogo(imageSrc);
+    }})
+    .on('main [class*="gallery"] img, [class*="property-gallery"] img, [class*="listing-gallery"] img, [class*="property-slider"] img, [class*="property-images"] img, [data-testid*="gallery"] img, [class*="fotorama"] img, [class*="lightbox"] img', { element(e) {
+      const src=e.getAttribute("data-src")||e.getAttribute("data-lazy-src")||e.getAttribute("data-original")||e.getAttribute("src");
+      addImage(src,e.getAttribute("alt"),"gallery",Number(e.getAttribute("width"))||0,Number(e.getAttribute("height"))||0,e.getAttribute("class")||"");
     }})
     .on("a[href]", { element(e) {
       const href=e.getAttribute("href") || "";
@@ -296,7 +310,9 @@ async function parseHtml(html, base) {
   data.description = data.description || data.structuredDescription;
   data.highlights=data.highlights.filter(t=>t!==data.description && t!==data.title &&
     !/fill in this form|we will get back to you|contact us|looking for the best|let us know what you are looking for/i.test(t)).slice(0,7);
-  data.images=data.images.filter((img,i,all)=>isPropertyPhoto(img) && all.findIndex(x=>x.url===img.url)===i).slice(0,8);
+  data.images=data.images.filter((img,i,all)=>isPropertyPhoto(img) && all.findIndex(x=>x.url===img.url)===i)
+    .sort((a,b)=>({gallery:0,"property-schema":1,"property-preview":2}[a.source]??3)-({gallery:0,"property-schema":1,"property-preview":2}[b.source]??3))
+    .slice(0,8);
   delete data.scripts;
   return data;
 }
@@ -366,7 +382,7 @@ export async function onRequestPost({request,env}) {
     if(!allowlisted(listingUrl.hostname,env)) return no("Public listing research is currently in a limited pilot for supported agency websites. You can still speak with Sarah using the listing link.",403);
     const homeUrl=publicUrl(listingUrl.origin + "/");
     const cache=(typeof caches!=="undefined"&&caches.default)?caches.default:null;
-    const cacheKey=cache?await propertyCacheKey(listingUrl.href+"|parser-v6-agency-logo"):null;
+    const cacheKey=cache?await propertyCacheKey(listingUrl.href+"|parser-v7-property-only-gallery"):null;
     if(cache){
       try{
         const hit=await cache.match(cacheKey);

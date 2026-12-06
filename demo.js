@@ -66,7 +66,10 @@ function displayResult(data,listingUrl){
   const market=$("marketInfo");market.replaceChildren();
   displayAgencyIdentity(data,listingUrl);
   const original=data?.property?.source||listingUrl;
-  const heading=element("h3",data?.property?.title||"The property that prompted your enquiry");
+  // Listing reference IDs belong in source metadata, not the buyer-facing headline.
+  const cleanTitle=(data?.property?.title||"The property that prompted your enquiry")
+    .replace(/\s*(?:[-–—|]\s*)?\b(?:MC\d{5,10}|R\d{5,9})\s*$/i,"").trim();
+  const heading=element("h3",cleanTitle);
   prop.append(heading);
   if(!data){
     prop.append(element("p","The public listing could not be retrieved, so Sarah will not have verified property details.","property-summary"));

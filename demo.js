@@ -68,7 +68,7 @@ function displayResult(data,listingUrl){
   const original=data?.property?.source||listingUrl;
   // Listing reference IDs belong in source metadata, not the buyer-facing headline.
   const cleanTitle=(data?.property?.title||"The property that prompted your enquiry")
-    .replace(/\s*(?:[-–—|]\s*)?\b(?:MC\d{5,10}|R\d{5,9})\s*$/i,"").trim();
+    .replace(/\s*(?:(?:[-–—|]\s*)?(?:ref(?:erence)?\s*[:#-]?\s*)?)(?:MC\d{5,10}|R\d{5,9})\s*$/i,"").trim();
   const heading=element("h3",cleanTitle);
   prop.append(heading);
   if(!data){
@@ -93,7 +93,9 @@ function displayResult(data,listingUrl){
   if(Array.isArray(data.property?.highlights)&&data.property.highlights.length){
     const facts=element("div",null,"property-facts");
     for(const item of data.property.highlights.slice(0,3)){
-      if(typeof item==="string"&&item.trim())facts.append(element("span",summaryText(item,94)));
+      if(typeof item==="string"&&item.trim()&&!/^(?:middle floor|detached villa|apartment|property for sale)/i.test(item.trim())&&
+        !/real estate agents?|search results|contact our agents|based on the costa|since 19\d\d|since 20\d\d|welcome to/i.test(item))
+        facts.append(element("span",summaryText(item,94)));
     }
     if(facts.childNodes.length)prop.append(facts);
   }

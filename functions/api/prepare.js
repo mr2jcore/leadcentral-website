@@ -274,7 +274,7 @@ async function parseHtml(html, base) {
       const imageSrc=e.getAttribute("data-src")||e.getAttribute("src");
       addImage(imageSrc,e.getAttribute("alt"));
       const attrs=[e.getAttribute("alt"),e.getAttribute("class"),e.getAttribute("id"),imageSrc].filter(Boolean).join(" ");
-      if(/(?:^|[\\s/_-])(?:logo|brandmark|site-logo|header-logo)(?:[\\s._/-]|$)/i.test(attrs))addLogo(imageSrc);
+      if(/(?:^|[\s/_-])(?:logo|brandmark|site-logo|header-logo)(?:[\s._/-]|$)/i.test(attrs))addLogo(imageSrc);
     }})
     .on("a[href]", { element(e) {
       const href=e.getAttribute("href") || "";

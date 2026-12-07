@@ -276,3 +276,494 @@
 
 /* Price provenance belongs on its own line, never fused to the amount. */
 .demo-property-info .property-price-note{display:block;margin-top:6px;line-height:1.55;letter-spacing:0;font-size:12px;color:#7a869d}
+
+/* ==========================================================================
+   Redesign v2 — 1-Click Instant Launchpad & Executive Agency Brief
+   ========================================================================== */
+[hidden]{display:none!important}
+
+.demo-launchpad{
+  padding:56px 0 74px;
+  background:radial-gradient(ellipse 48% 85% at 96% 12%,#e3ecff,transparent 88%),linear-gradient(112deg,#fff 22%,#f6f9ff 100%);
+  border-bottom:1px solid #e5ebf5;
+}
+.demo-launchpad-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);
+  gap:clamp(32px,5vw,68px);
+  align-items:start;
+}
+.demo-launchpad-copy{padding-top:8px}
+.demo-launchpad-copy h1{
+  font-size:clamp(38px,4.2vw,60px);
+  font-weight:800;
+  line-height:1.07;
+  letter-spacing:-.065em;
+  margin:20px 0 18px;
+}
+.demo-launchpad-copy h1 span{color:var(--blue)}
+.demo-launchpad-copy .demo-lede{
+  font-size:clamp(15.5px,1.18vw,18px);
+  line-height:1.64;
+  color:#4a5874;
+  max-width:58ch;
+}
+
+.demo-explainer-compact{
+  display:grid;
+  gap:14px;
+  margin:28px 0 24px;
+}
+.compact-step{
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  background:rgba(255,255,255,.78);
+  border:1px solid #dfe7f6;
+  border-radius:13px;
+  padding:14px 16px;
+}
+.compact-step>span{
+  width:34px;
+  height:34px;
+  flex:none;
+  border-radius:10px;
+  background:#edf2ff;
+  border:1px solid #d7e3fc;
+  color:var(--blue);
+  font-size:12px;
+  font-weight:800;
+  display:grid;
+  place-items:center;
+}
+.compact-step-final>span{
+  background:#e5f7ee;
+  border-color:#c4ead6;
+  color:#167952;
+}
+.compact-step strong{
+  display:block;
+  font-size:14.5px;
+  color:#15243f;
+  letter-spacing:-.02em;
+}
+.compact-step p{
+  font-size:13px;
+  line-height:1.5;
+  color:#5b6b86;
+  margin-top:3px;
+}
+
+.demo-sandbox-badge{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  background:#eff4fc;
+  border:1px solid #d8e3f5;
+  border-radius:12px;
+  padding:14px 16px;
+  font-size:12.5px;
+  line-height:1.58;
+  color:#415270;
+}
+.sandbox-dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#1ca66f;
+  box-shadow:0 0 0 4px rgba(28,166,111,.16);
+  flex:none;
+  margin-top:5px;
+}
+
+.demo-launchpad .demo-panel{
+  padding:clamp(24px,3.2vw,38px);
+  box-shadow:0 22px 60px rgba(21,46,112,.11);
+  border-color:#d8e2f4;
+}
+.demo-launchpad .demo-panel h2{
+  max-width:none;
+  font-size:clamp(26px,2.5vw,34px);
+  margin:10px 0 8px;
+}
+.demo-launchpad .demo-helper{
+  font-size:14px;
+  margin-bottom:18px;
+}
+
+/* 1-Click Sample Listing Pills */
+.sample-picker{
+  margin-bottom:18px;
+}
+.sample-picker-label{
+  display:block;
+  font-size:12px;
+  font-weight:750;
+  color:#243453;
+  margin-bottom:9px;
+}
+.sample-pill-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+}
+.sample-pill{
+  text-align:left;
+  background:#f7f9fe;
+  border:1.5px solid #d7e1f3;
+  border-radius:11px;
+  padding:11px 13px;
+  transition:border-color .16s,background .16s,box-shadow .16s;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.sample-pill:hover{
+  background:#eff4ff;
+  border-color:#b2c6f5;
+}
+.sample-pill.is-active{
+  background:#eef3ff;
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(36,80,238,.11);
+}
+.sample-pill strong{
+  font-size:13.5px;
+  font-weight:750;
+  color:#132342;
+  letter-spacing:-.02em;
+}
+.sample-pill.is-active strong{color:#173fdb}
+.sample-pill small{
+  font:500 11.5px/1.35 Inter,Arial,sans-serif;
+  letter-spacing:0;
+  text-transform:none;
+  color:#5f6f8a;
+}
+.sample-pill-custom{
+  grid-column:1 / -1;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+/* Name + Language Row */
+.demo-field-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:14px;
+  align-items:end;
+}
+.demo-launchpad .demo-fields label{
+  margin-top:12px;
+}
+.lang-picker-group{
+  margin-top:12px;
+}
+.lang-label{
+  display:block;
+  font-size:13px;
+  font-weight:650;
+  color:#263451;
+  margin-bottom:8px;
+}
+.lang-pills{
+  display:flex;
+  gap:5px;
+}
+.lang-pill{
+  min-width:40px;
+  min-height:49px;
+  padding:0 10px;
+  border-radius:9px;
+  border:1.5px solid #d2dbea;
+  background:#fff;
+  color:#2b3b59;
+  font-size:12.5px;
+  font-weight:760;
+  transition:all .15s;
+}
+.lang-pill:hover{
+  border-color:#9fb4e4;
+  background:#f6f9ff;
+}
+.lang-pill.is-active{
+  background:var(--blue);
+  border-color:var(--blue);
+  color:#fff;
+  box-shadow:0 4px 10px rgba(36,80,238,.2);
+}
+.custom-url-wrap{
+  margin-top:4px;
+}
+
+/* Promoted Voice Card & Two-Photo Sample Gallery */
+.demo-roleplay-inline{
+  justify-content:flex-start;
+  margin-top:18px;
+}
+.demo-workspace .demo-voice-card{
+  margin-bottom:24px;
+}
+.demo-start-voice.is-live{
+  background:#c9332b;
+  border-color:#c9332b;
+}
+.demo-start-voice.is-live:hover{
+  background:#ad2720;
+}
+.demo-images.demo-images-two{
+  grid-template-columns:1.25fr 1fr;
+  grid-template-rows:260px;
+}
+.demo-images.demo-images-two img:first-child{
+  grid-row:span 1;
+}
+
+/* Executive Post-Call Agency Brief Upgrades */
+.agency-upside-banner{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  background:linear-gradient(95deg,#137953,#1c9b6b);
+  border:1px solid rgba(186,245,216,.38);
+  color:#fff;
+  border-radius:12px;
+  padding:15px 18px;
+  margin:0 0 18px;
+  font-size:15px;
+  line-height:1.5;
+  box-shadow:0 12px 28px rgba(13,94,63,.28);
+}
+.agency-upside-icon{
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:rgba(255,255,255,.22);
+  display:grid;
+  place-items:center;
+  font-weight:850;
+  font-size:14px;
+  flex:none;
+}
+
+.agency-score-toprow{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.agency-mood-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 13px;
+  border-radius:999px;
+  font-size:12.5px;
+  background:#fff4e2;
+  border:1px solid #f2d4a7;
+  color:#5f3f13;
+}
+.agency-mood-pill.mood-positive{
+  background:#e7f8ee;
+  border-color:#bde8ce;
+  color:#155e3d;
+}
+.agency-mood-pill.mood-neutral{
+  background:#eef3fb;
+  border-color:#d2dff1;
+  color:#2b476e;
+}
+.agency-mood-pill.mood-negative{
+  background:#fff0eb;
+  border-color:#eec0b0;
+  color:#8c3a20;
+}
+.mood-kicker{
+  font-weight:550;
+  opacity:.85;
+}
+
+.agency-exec-bullets{
+  margin:10px 0 12px;
+  padding-left:19px;
+  color:#243754;
+  font-size:14.5px;
+  line-height:1.62;
+  display:grid;
+  gap:6px;
+}
+.agency-exec-bullets li::marker{
+  color:var(--blue);
+}
+.agency-reason-clean{
+  margin:8px 0 10px;
+}
+
+.agency-rubric-accordion{
+  margin-top:14px;
+  padding-top:11px;
+  border-top:1px solid #e6ecf5;
+}
+.agency-rubric-accordion summary{
+  cursor:pointer;
+  font-size:12px;
+  font-weight:700;
+  color:#355ca8;
+}
+.agency-rubric-inner{
+  margin-top:8px;
+  padding:10px 12px;
+  background:#f5f8fd;
+  border:1px solid #e1e9f6;
+  border-radius:8px;
+  font-size:12px;
+  line-height:1.55;
+  color:#445878;
+}
+.agency-raw-formula{
+  font-family:"Courier New",monospace;
+  font-weight:650;
+  color:#1f3b6d;
+}
+.agency-sentiment-summary{
+  margin-top:6px;
+  color:#516585;
+}
+
+/* Human-readable Fact Badges (replaces raw snake_case tokens) */
+.fact-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:12.5px;
+  font-weight:740;
+  line-height:1.35;
+}
+.fact-badge-positive{
+  background:#dff7ea;
+  color:#105b3b;
+  border:1px solid #a8e4c5;
+}
+.fact-badge-neutral{
+  background:#e6efff;
+  color:#193e8a;
+  border:1px solid #bfd3fb;
+}
+.fact-badge-warn{
+  background:#fff2df;
+  color:#73440f;
+  border:1px solid #efd0a3;
+}
+.fact-badge-muted{
+  background:rgba(255,255,255,.13);
+  color:#dbe7f9;
+  border:1px solid rgba(255,255,255,.22);
+}
+
+/* Peak-Dopamine Closing CTA Banner on Post-Call Result Screen */
+.agency-closing-cta{
+  margin-top:18px;
+  padding:clamp(22px,3vw,30px);
+  border-radius:13px;
+  background:linear-gradient(112deg,#0d1b36 0%,#173578 58%,#1f49c7 100%);
+  border:1px solid rgba(164,196,255,.35);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  box-shadow:0 16px 38px rgba(8,19,44,.32);
+}
+.agency-closing-copy{
+  max-width:600px;
+}
+.closing-eyebrow{
+  display:inline-block;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.12em;
+  color:#9dc0ff;
+  margin-bottom:7px;
+}
+.agency-closing-copy h3{
+  color:#fff!important;
+  font-size:clamp(20px,2.2vw,25px);
+  line-height:1.24;
+  margin:0 0 8px;
+}
+.agency-closing-copy p{
+  font-size:13.5px;
+  line-height:1.58;
+  color:#d3e1fb;
+}
+.agency-closing-buttons{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  flex:none;
+  min-width:255px;
+}
+.btn-closing-primary{
+  background:#19a974;
+  color:#fff;
+  border:1px solid #26c289;
+  padding:14px 20px;
+  border-radius:10px;
+  font-weight:760;
+  font-size:14px;
+  text-align:center;
+  box-shadow:0 8px 20px rgba(16,133,89,.32);
+}
+.btn-closing-primary:hover{
+  background:#149464;
+}
+.btn-closing-secondary{
+  background:rgba(255,255,255,.11);
+  color:#fff;
+  border:1px solid rgba(255,255,255,.28);
+  padding:12px 18px;
+  border-radius:10px;
+  font-weight:700;
+  font-size:13.5px;
+}
+.btn-closing-secondary:hover{
+  background:rgba(255,255,255,.19);
+}
+
+@media(max-width:920px){
+  .demo-launchpad-grid{
+    grid-template-columns:1fr;
+    gap:32px;
+  }
+  .agency-closing-cta{
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .agency-closing-buttons{
+    min-width:0;
+    width:100%;
+  }
+}
+@media(max-width:620px){
+  .sample-pill-row{
+    grid-template-columns:1fr;
+  }
+  .sample-pill-custom{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:2px;
+  }
+  .demo-field-row{
+    grid-template-columns:1fr;
+  }
+  .lang-pills{
+    flex-wrap:wrap;
+  }
+  .demo-images.demo-images-two{
+    grid-template-columns:1fr;
+    grid-template-rows:190px 190px;
+  }
+}

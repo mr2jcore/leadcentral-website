@@ -767,3 +767,23 @@
     grid-template-rows:190px 190px;
   }
 }
+
+/* Buyer-first listing context and transparent conversation-quality disclosure */
+.demo-roleplay{margin:22px 0 18px;padding:26px 30px;background:linear-gradient(110deg,#f3f6ff,#fbfcff);border:1px solid #dfe7fa;border-left:4px solid #2450ee;border-radius:16px}
+.demo-roleplay h2{color:#121d36;font-size:clamp(1.45rem,2.4vw,2.1rem);letter-spacing:-.03em;line-height:1.2;margin:8px 0 10px}
+.demo-roleplay p:not(.demo-number){max-width:850px;line-height:1.75;color:#43526e;margin:0}
+.agency-sentiment-details{margin:22px 0 25px;border:1px solid #dbe5f6;border-radius:16px;background:#fff;overflow:hidden}
+.agency-sentiment-details summary{cursor:pointer;padding:18px 22px;font-weight:700;color:#1c3159;list-style-position:inside}
+.agency-sentiment-details summary:hover{background:#f5f8ff}
+.agency-sentiment-detail-body{padding:5px 22px 22px}
+.agency-sentiment-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.agency-sentiment-metrics>div{border:1px solid #e3eaf5;border-radius:12px;background:#f8faff;padding:13px 15px;display:flex;flex-direction:column;gap:7px}
+.agency-sentiment-metrics span{font-size:.77rem;line-height:1.4;color:#53617a}
+.agency-sentiment-metrics strong{color:#142545;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.agency-sentiment-trajectory{display:grid;gap:7px;margin:12px 0}
+.agency-sentiment-turn{display:grid;grid-template-columns:75px 1fr 1fr;gap:12px;align-items:center;padding:11px 13px;border:1px solid #e6ecf5;border-radius:9px;font-size:.85rem;color:#35445d}
+.agency-turn-time{font-variant-numeric:tabular-nums;font-weight:700}
+.agency-sentiment-review{color:#495d79;font-weight:600}
+.agency-sentiment-disclaimer{font-size:.81rem;line-height:1.65;color:#64738a}
+@media(max-width:700px){.demo-roleplay{padding:20px}.agency-sentiment-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.agency-sentiment-turn{grid-template-columns:60px 1fr;gap:4px 10px}.agency-turn-frustration{grid-column:2}}
+@media(max-width:380px){.agency-sentiment-metrics{grid-template-columns:1fr}}

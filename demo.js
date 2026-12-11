@@ -267,18 +267,29 @@ function prepareVoice(name, listingUrl, data) {
   voiceStatus("Scenario ready (" + selectedLanguage + "). Click Begin buyer conversation and allow microphone access.");
 }
 function voiceError(error) {
+  // Keep the original error category visible. A denied ElevenLabs origin
+  // is NOT a denied browser microphone permission.
+  const name = typeof error?.name === "string" ? error.name :
+    typeof error?.error?.name === "string" ? error.error.name : "";
   const raw = typeof error === "string" ? error :
     [error?.message, error?.error?.message, error?.detail, error?.reason, error?.code]
       .filter(x => typeof x === "string" || typeof x === "number").join(" — ") || "Unknown error";
-  if (/quota|credit|balance|usage|limit|payment|subscription|exceeded/i.test(raw))
-    return "Voice demonstration capacity limit reached: " + raw.slice(0, 180);
-  if (/notallowederror|permission|denied|microphone|notfounderror/i.test(raw))
-    return "Microphone permission was blocked. Please allow microphone access in your browser address bar and retry.";
-  if (/origin|allowlist|authorized/i.test(raw))
-    return "Preview domain authorization needed: add this hostname (" + window.location.hostname + ") to the voice agent's Domain Allowlist, or test on leadcentral.com. Details: " + raw.slice(0, 140);
-  if (/module|fetch|network|load|cors|import/i.test(raw))
-    return "Voice engine could not connect—check network or ad-blocker settings. Details: " + raw.slice(0, 160);
-  return raw.slice(0, 230);
+  const details = (name ? name + ": " : "") + raw.slice(0, 220);
+  if (/origin|allowlist|not authorized|unauthorized|forbidden|403|401/i.test(raw))
+    return "Sarah rejected this website origin or voice authorization. Check the exact preview hostname in ElevenLabs. " + details;
+  if (/NotAllowedError|PermissionDeniedError|SecurityError/i.test(name) ||
+      /microphone (?:access |permission )?(?:was )?(?:blocked|denied)/i.test(raw))
+    return "The browser or operating system denied microphone access. Check Windows microphone privacy and your selected input device. " + details;
+  if (/NotReadableError|TrackStartError|AbortError/i.test(name) ||
+      /could not start (?:audio|video)|device (?:in use|busy)|failed to start audio/i.test(raw))
+    return "Chrome can see the microphone but could not start it. Close other apps using your Logitech BRIO microphone, then retry. " + details;
+  if (/NotFoundError|DevicesNotFoundError|OverconstrainedError/i.test(name))
+    return "No usable microphone was found. Select a connected microphone in Chrome's site settings. " + details;
+  if (/quota|credit|balance|usage limit|payment|subscription|exceeded/i.test(raw))
+    return "ElevenLabs reports a possible capacity or credit limit. " + details;
+  if (/module|fetch|network|load|cors|import|websocket|connection/i.test(raw))
+    return "Sarah's voice connection failed; microphone permission may be fine. " + details;
+  return "Voice connection issue: " + details;
 }
 function disconnectInfo(details) {
   const reason = typeof details === "string" ? details : details?.reason;

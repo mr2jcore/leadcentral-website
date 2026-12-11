@@ -2,6 +2,7 @@
 // ElevenLabs API key stays exclusively in Cloudflare's server environment.
 // The signed token and the nonce stored with this exact conversation must match.
 import {json,configured,verifyProof,originAllowed,DEMO_AGENT_ID} from "../_lib/demo-auth.js";
+import {previewBriefProxy} from "../_lib/preview-brief-proxy.js";
 // LC-BXE-1.0: independent agent-conduct evaluation, NEVER part of buyer priority.
 // Numeric 1-5 scores come only from ElevenLabs post-call criteria; 0/absent is unscored.
 const EXPERIENCE_AXES=[
@@ -118,7 +119,7 @@ async function resolveByVerifiedNonce(env,proof){
 }
 
 export async function onRequestPost({request,env}){
-  if(!configured(env))return json({status:"unavailable",message:"Agency View post-call credentials are not configured on this environment yet."},503);
+  if(!configured(env))return previewBriefProxy(request,"demo-results");
   if(!originAllowed(request))
     return json({status:"error",message:"Origin not allowed."},403);
   const length=Number(request.headers.get("content-length")||0);

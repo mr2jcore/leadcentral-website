@@ -10,86 +10,16 @@ const $ = id => document.getElementById(id);
 let lastBriefing = "";
 let currentPresetKey = "marbella-flat";
 let selectedLanguage = "English";
-let currentScrapedPrice = 279000;
+let currentScrapedPrice = null;
 
-// Instant 1-click pre-loaded Costa del Sol sample listings (instant load, zero network wait,
-// uses local /marbella-lead.webp and /villa.webp assets so images always render cleanly).
+// Named samples are public listing URLs, not fictional property records.
+// Every launch uses /api/prepare to retrieve current source details and photos.
 const SAMPLE_PRESETS = {
   "marbella-flat": {
-    url: "https://www.yourviva.com/property-for-sale/middle-floor-apartment-for-sale-in-reserva-de-marbella-r4889485",
-    data: {
-      property: {
-        source: "https://www.yourviva.com/property-for-sale/middle-floor-apartment-for-sale-in-reserva-de-marbella-r4889485",
-        title: "Middle Floor Apartment For Sale in Reserva de Marbella",
-        location: "La Reserva de Marbella, Marbella",
-        locationSource: "Sample Costa del Sol scenario",
-        askingPrice: 279000,
-        askingPriceCurrency: "EUR",
-        askingPriceDisplay: "€279,000",
-        askingPriceSource: "Published listing asking price",
-        description: "South-facing 2-bedroom, 1-bathroom middle-floor apartment in lower La Reserva de Marbella. Situated on the second floor (no elevator), featuring a spacious living room, semi-open kitchen, covered afternoon-sun terrace, communal swimming pools, and landscaped gardens.",
-        highlights: [
-          "2 bedrooms · 1 bathroom · Second floor (no elevator)",
-          "South-facing covered terrace with afternoon & evening sun",
-          "Communal pools, children's pool & mature gardens in La Reserva"
-        ],
-        images: [
-          { url: "/marbella-lead.webp", alt: "Marbella apartment complex & Buyer Intelligence preview", isLocal: true },
-          { url: "/villa.webp", alt: "Costa del Sol residential architecture", isLocal: true }
-        ]
-      },
-      agency: {
-        name: "Costa del Sol Sample Portfolio (Marbella)",
-        domain: "yourviva.com",
-        logo: "",
-        description: "Instant sandbox scenario modelled on a classic €279,000 Marbella portal enquiry—ideal for testing how Sarah uncovers a higher €500k–€600k budget or beachside requirement.",
-        sources: ["https://www.yourviva.com/"]
-      },
-      localResearch: {
-        status: "Pre-loaded Marbella East buyer scenario. Sarah will not quote unverified market statistics.",
-        location: "La Reserva de Marbella, Marbella",
-        sources: []
-      },
-      warnings: []
-    }
+    url: "https://www.yourviva.com/property-for-sale/reserva-de-marbella/apartments/r5325316"
   },
   "costa-villa": {
-    url: "https://www.marbellaco.com/property/contemporary-4-bedroom-villa-fuengirola-mijas",
-    data: {
-      property: {
-        source: "https://www.marbellaco.com/",
-        title: "Detached 4-Bedroom Mediterranean Villa with Pool & Sea Views",
-        location: "Fuengirola / Mijas Costa, Málaga",
-        locationSource: "Sample Costa del Sol scenario",
-        askingPrice: 890000,
-        askingPriceCurrency: "EUR",
-        askingPriceDisplay: "€890,000",
-        askingPriceSource: "Published listing asking price",
-        description: "Detached 4-bedroom, 3-bathroom family villa positioned between Fuengirola and Mijas Costa with private swimming pool, panoramic sea views, south-west orientation, covered dining terrace, and private two-car garage within a 10-minute drive of the beach and international schools.",
-        highlights: [
-          "4 bedrooms · 3 bathrooms · Private pool & sea-view terrace",
-          "Private 2-car garage · South-west sun orientation",
-          "10 minutes to Fuengirola beachfront & Malaga airport train link"
-        ],
-        images: [
-          { url: "/villa.webp", alt: "Mediterranean 4-bedroom pool villa", isLocal: true },
-          { url: "/marbella-lead.webp", alt: "Leadcentral CRM qualification view", isLocal: true }
-        ]
-      },
-      agency: {
-        name: "Costa del Sol Sample Portfolio (Fuengirola / Mijas)",
-        domain: "marbellaco.com",
-        logo: "",
-        description: "Instant sandbox scenario modelled on an €890,000 family/relocation villa enquiry on the Costa del Sol.",
-        sources: ["https://www.marbellaco.com/"]
-      },
-      localResearch: {
-        status: "Pre-loaded Fuengirola / Mijas villa scenario. Sarah will verify buyer requirements without inventing facts.",
-        location: "Fuengirola / Mijas Costa",
-        sources: []
-      },
-      warnings: []
-    }
+    url: "https://www.marbellaco.com/luxury-property/mc25669434"
   }
 };
 
@@ -134,7 +64,7 @@ function selectPreset(key) {
   }
   if (key === "custom") {
     customUrlWrap.hidden = false;
-    if (SAMPLE_PRESETS["marbella-flat"].url === listingInput.value || SAMPLE_PRESETS["costa-villa"].url === listingInput.value) {
+    if (Object.values(SAMPLE_PRESETS).some(x => x.url === listingInput.value)) {
       listingInput.value = "";
     }
     listingInput.focus();
@@ -272,9 +202,9 @@ function callVariables(name, listingUrl, data) {
   const property = data?.property || {};
   const agency = data?.agency || {};
   const research = data?.localResearch || {};
-  const langLine = selectedLanguage && selectedLanguage !== "English"
-    ? "Preferred buyer language selected in UI: " + selectedLanguage + ". Greet and converse in " + selectedLanguage + " if supported, or switch seamlessly to whichever language the buyer speaks."
-    : "Preferred buyer language: English (or adapt naturally if the caller speaks Spanish, Swedish, German, or French).";
+  const langLine = selectedLanguage === "Swedish"
+    ? "The buyer selected Swedish for this demonstration. Speak Swedish if the active agent's language settings support it; listen and adapt naturally."
+    : "The buyer selected English for this demonstration. English and Swedish are the demo's configured languages; do not promise other languages.";
   const context = [
     "DEMO SCENARIO (LEADCENTRAL): This is a buyer follow-up role-play. The person speaking is an agency representative playing an interested buyer, not a real incoming lead. You are Sarah, a Leadcentral AI assistant showing how you could support the agency that published the original listing. Be transparent that this is a demonstration; do not imply the listing agency is already a Leadcentral customer.",
     langLine,
@@ -380,10 +310,9 @@ function cleanDisplayString(raw) {
   if (raw == null) return "";
   let s = String(raw).trim();
   if (!s) return "";
-  // Remove robotic LLM parentheticals
-  s = s.replace(/\s*\(EUR assumed\)/gi, "")
-       .replace(/\s*\(public asking price in the exact listing's source briefing;\s*verify current price\)/gi, " (Listed asking price)")
-       .replace(/\s*\(needs verification\)/gi, "");
+  // Keep source qualification and uncertainty labels visible.
+  s = s.replace(/\s*\(public asking price in the exact listing's source briefing;\s*verify current price\)/gi,
+    " (public asking price; verify current price)");
   return s.trim();
 }
 
@@ -502,30 +431,43 @@ async function requestReportProof() {
 function signedScore(n) { return typeof n === "number" && Number.isFinite(n) ? (n > 0 ? "+" : "") + n.toFixed(2) : "—"; }
 
 function renderExecutiveMood(report) {
-  const s = report.sentiment;
-  const pill = $("agencySentiment");
-  const summaryEl = $("agencySentimentSummary");
-  if (!s || !["positive", "neutral", "negative"].includes(s.label)) {
-    pill.hidden = true;
-    if (summaryEl) summaryEl.hidden = true;
-    return;
+  const sentiment=report.sentiment;
+  const pill=$("agencySentiment"), summary=$("agencySentimentSummary");
+  const details=$("agencySentimentDetails");
+  if(!sentiment || !["positive","neutral","negative"].includes(sentiment.label)){
+    pill.hidden=true; details.hidden=true; if(summary)summary.hidden=true; return;
   }
-  pill.hidden = false;
-  pill.className = "agency-mood-pill mood-" + s.label;
-  const friendlyMap = {
-    positive: "Warm & Engaged",
-    neutral: "Calm & Matter-of-Fact",
-    negative: "Cautious / Friction Detected"
-  };
-  $("agencySentimentLabel").textContent = friendlyMap[s.label] || "Assessed";
-
-  if (summaryEl) {
-    summaryEl.hidden = false;
-    const turnsCount = s.scored_turns ?? (Array.isArray(report.sentiment_turns) ? report.sentiment_turns.length : 0);
-    summaryEl.textContent = "Interaction telemetry: " + friendlyMap[s.label] +
-      " across " + turnsCount + " buyer turns (sentiment index " + signedScore(s.overall_score) +
-      ", friction index " + signedScore(s.frustration_score) + ").";
+  pill.hidden=false; details.hidden=false;
+  pill.className="agency-mood-pill mood-"+sentiment.label;
+  const labels={positive:"Generally positive",neutral:"Neutral / matter-of-fact",negative:"Possible conversational friction"};
+  $("agencySentimentLabel").textContent=labels[sentiment.label];
+  const turns=Array.isArray(report.sentiment_turns)?report.sentiment_turns.slice(0,50):[];
+  const valid=turns.filter(t=>Number.isFinite(t.time_seconds)&&
+    (Number.isFinite(t.sentiment)||Number.isFinite(t.frustration)));
+  const signed=x=>Number.isFinite(x)?(x>0?"+":"")+x.toFixed(2):"—";
+  const clock=t=>{const n=Math.max(0,Math.floor(t||0));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");};
+  if(summary){summary.hidden=false;summary.textContent="Model-estimated overall sentiment "+
+    signed(sentiment.overall_score)+", frustration "+signed(sentiment.frustration_score)+
+    " across "+(sentiment.scored_turns??valid.length)+" scored buyer turns. Not a satisfaction or sales probability.";}
+  $("agencyOverallSentiment").textContent=signed(sentiment.overall_score);
+  $("agencyOverallFrustration").textContent=signed(sentiment.frustration_score);
+  $("agencySentimentTurns").textContent=sentiment.scored_turns??valid.length;
+  const peak=valid.filter(t=>Number.isFinite(t.frustration)).reduce((best,t)=>
+    (!best||t.frustration>best.frustration)?t:best,null);
+  $("agencyPeakFrustration").textContent=peak?
+    signed(peak.frustration)+" at "+clock(peak.time_seconds):signed(sentiment.max_user_frustration);
+  const el=$("agencySentimentTrajectory");el.replaceChildren();el.hidden=!valid.length;
+  for(const t of valid){
+    const row=element("div",null,"agency-sentiment-turn");
+    row.setAttribute("role","listitem");
+    row.append(element("span",clock(t.time_seconds),"agency-turn-time"),
+      element("span","Sentiment "+signed(t.sentiment),"agency-turn-sentiment"),
+      element("span","Frustration "+signed(t.frustration),"agency-turn-frustration"));
+    el.append(row);
   }
+  $("agencySentimentReview").textContent=peak&&peak.frustration>0?
+    "Review the interaction near "+clock(peak.time_seconds)+
+    " for possible friction. The score cannot establish the cause.":"";
 }
 
 function renderEvaluationDetails(report) {
@@ -555,35 +497,28 @@ function renderEvaluationDetails(report) {
 }
 
 function renderUpsideBanner(f) {
-  const banner = $("agencyUpsideBanner");
-  const textEl = $("agencyUpsideText");
-  banner.hidden = true;
-  textEl.replaceChildren();
-
-  const adPrice = extractMaxEuroAmount(f.advertised_asking_price_evidence) || currentScrapedPrice;
-  const budgetCeiling = extractMaxEuroAmount(f.budget_range);
-  const welcomesAlt = /welcome|alternative/i.test(String(f.alternative_options_permission || "")) ||
-                      /alternative/i.test(String(f.listing_interest_scope || ""));
-
-  if (adPrice && budgetCeiling && budgetCeiling > adPrice * 1.12) {
-    const delta = budgetCeiling - adPrice;
-    const fmt = n => "€" + Math.round(n).toLocaleString("en-GB");
-    const strong = element("strong", "UPSIDE UNCOVERED: ");
-    const msg = document.createTextNode(
-      "Enquired on " + fmt(adPrice) + " listing → Qualified up to " + fmt(budgetCeiling) +
-      " budget (+" + fmt(delta) + " higher portfolio purchasing power" +
-      (welcomesAlt ? ", welcomes alternative listings)." : ").")
-    );
-    textEl.append(strong, msg);
-    banner.hidden = false;
-  } else if (welcomesAlt) {
-    const strong = element("strong", "PORTFOLIO EXPANSION UNLOCKED: ");
-    const msg = document.createTextNode(
-      "Buyer explicitly welcomed alternative properties from your agency portfolio" +
-      (f.budget_range ? " within confirmed budget (" + cleanDisplayString(f.budget_range) + ")." : ".")
-    );
-    textEl.append(strong, msg);
-    banner.hidden = false;
+  const banner=$("agencyUpsideBanner"), textEl=$("agencyUpsideText");
+  banner.hidden=true; textEl.replaceChildren();
+  const budgetText=String(f.budget_range||"");
+  const evidence=/\b(?:confirmed|firm|explicitly stated)\b/i.test(budgetText) &&
+    !/\b(?:unconfirmed|not verified|assumed|inferred|estimated|tentative)\b/i.test(budgetText);
+  const adPrice=extractMaxEuroAmount(f.advertised_asking_price_evidence)||currentScrapedPrice;
+  const ceiling=extractMaxEuroAmount(budgetText);
+  const welcomes=/welcom|open_to_alternatives|advertised_and_alternatives/i.test(
+    String(f.alternative_options_permission||"")+" "+String(f.listing_interest_scope||""));
+  const fmt=n=>"€"+Math.round(n).toLocaleString("en-GB");
+  if(adPrice&&ceiling&&ceiling>adPrice*1.12&&evidence){
+    textEl.append(element("strong","POTENTIAL PORTFOLIO FIT: "),
+      document.createTextNode("Buyer stated a confirmed budget up to "+fmt(ceiling)+
+        " for an enquiry on a "+fmt(adPrice)+" listing. A wider search is possible"+
+        (welcomes?" with buyer permission.":", subject to buyer permission.")+
+        " This is not realized commission or guaranteed upsell."));
+    banner.hidden=false;
+  }else if(welcomes){
+    textEl.append(element("strong","ALTERNATIVES WELCOME: "),
+      document.createTextNode("The buyer was open to other properties."+
+        (budgetText?" Budget on record: "+budgetText+". Confirm before acting.":"")));
+    banner.hidden=false;
   }
 }
 
@@ -644,8 +579,8 @@ function displayAgencyReport(report) {
     auditEl.hidden = !audit.checked;
     auditEl.textContent = audit.checked
       ? (audit.corrected
-          ? "Deterministic audit: arithmetic reconciled to " + audit.total + "/100 from verified rubric components."
-          : "Deterministic audit: score calculation mathematically verified against rubric components.")
+          ? "Arithmetic corrected to " + audit.total + "/100. Supporting assumptions still need human review."
+          : "Score arithmetic checked against the supplied components. Assumptions still need human review.")
       : "";
   } else {
     rubricDetails.hidden = true;
@@ -660,7 +595,7 @@ function displayAgencyReport(report) {
     ["What", f.property_type_and_purpose],
     ["Where", f.target_neighborhoods],
     ["When", f.buying_timeline],
-    ["Confirmed Budget", f.budget_range],
+    ["Budget / confirmation status", f.budget_range],
     ["Property Types Considered", f.property_type_preferences],
     ["Must-Haves · Essential", f.hard_feature_requirements],
     ["Dealbreakers", f.property_dealbreakers],
@@ -705,8 +640,8 @@ function displayAgencyReport(report) {
 
   const checks = Object.values(report.evaluations || {});
   const successful = checks.filter(x => x === "success").length;
-  setAgencyText("agencyQualityChecks", checks.length ? successful + " of " + checks.length + " brand-safety & qualification guardrails passed" : "Guardrail checks pending");
-  setAgencyText("agencyAnalysisVersion", report.analysis_version ? "Verified Rubric: " + report.analysis_version : "");
+  setAgencyText("agencyQualityChecks", checks.length ? successful + " of " + checks.length + " automated conversation checks passed (not proof of error-free performance)" : "Conversation checks not available");
+  setAgencyText("agencyAnalysisVersion", report.analysis_version ? "Scoring methodology: " + report.analysis_version : "");
 
   reportState("ready");
   $("agencyView").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -770,7 +705,7 @@ function agencyBriefToText(report) {
     "LEADCENTRAL — EXECUTIVE BUYER BRIEF & SALES HANDOFF",
     "Priority Score: " + (f.lead_score ?? "Unscored") + "/100 (" + (f.lead_quality_grade || "Pending") + ")",
     line("buying_timeline", "Timeline"),
-    line("budget_range", "Confirmed Budget"),
+    line("budget_range", "Budget / confirmation status"),
     line("advertised_asking_price_evidence", "Clicked Listing Price"),
     line("property_type_and_purpose", "What"),
     line("target_neighborhoods", "Where"),
@@ -916,16 +851,10 @@ async function launchScenario(autoScroll = true) {
   if (!form.reportValidity()) return;
   const name = compact($("demoName").value, 90) || "Alex";
 
-  // Instant 1-click sample path (zero network wait, instant stage load)
+  // Samples and custom URLs use exactly the same server-side source extractor.
+  // Never synthesize a property price, photograph or feature for a demo call.
   if (currentPresetKey !== "custom" && SAMPLE_PRESETS[currentPresetKey]) {
-    const preset = SAMPLE_PRESETS[currentPresetKey];
-    output.hidden = false;
-    resetAgencyView();
-    displayResult(preset.data, preset.url);
-    showState("Instant sample loaded (" + preset.data.property.askingPriceDisplay + " · " + preset.data.property.location + "). Click Begin buyer conversation below.");
-    prepareVoice(name, preset.url, preset.data);
-    if (autoScroll) output.scrollIntoView({ behavior: "smooth", block: "start" });
-    return;
+    listingInput.value = SAMPLE_PRESETS[currentPresetKey].url;
   }
 
   // Custom URL path via server-side /api/prepare
@@ -946,7 +875,8 @@ async function launchScenario(autoScroll = true) {
   button.querySelector("span").textContent = "Researching your listing…";
   $("briefingText").textContent = "";
   displayResult(null, url.href);
-  showState("Inspecting public listing details & asking price…");
+  showState(currentPresetKey === "custom" ? "Retrieving public listing details…" :
+    "Illustrative Sample Listing — retrieving original public property details…");
 
   let data = null;
   try {
@@ -965,8 +895,8 @@ async function launchScenario(autoScroll = true) {
     } finally { clearTimeout(timeout); }
     displayResult(data, url.href);
     const warnings = (data.warnings || []).slice(0, 2).join("; ");
-    showState(warnings ? "Scenario ready (notes: " + warnings + ")" :
-      "Listing verified. Click Begin buyer conversation to hear Sarah's follow-up.", Boolean(warnings));
+    showState(warnings ? "Public listing research has gaps: " + warnings :
+      "Public listing preview ready. Review the property, then begin your buyer conversation.", Boolean(warnings));
   } catch (err) {
     displayResult(null, url.href);
     showState("Live page scrape unavailable (" + (err.name === "AbortError" ? "timed out" : err.message) +
@@ -974,7 +904,7 @@ async function launchScenario(autoScroll = true) {
   } finally {
     prepareVoice(name, url.href, data);
     button.disabled = false;
-    button.querySelector("span").textContent = "Load property & open voice call";
+    button.querySelector("span").textContent = "Review property & continue";
     if (autoScroll) output.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 }
@@ -997,7 +927,8 @@ $("copyBriefing").addEventListener("click", async () => {
   } catch { $("copyBriefing").textContent = "Select text to copy"; }
 });
 
-// Auto-handle deep links from Homepage quick-launch (?preset=... or ?url=...)
+// Deep links select a listing but never start AI processing before the visitor
+// provides a first name and gives explicit, un-checked consent.
 (function initFromQuery() {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -1006,10 +937,10 @@ $("copyBriefing").addEventListener("click", async () => {
     if (urlParam) {
       selectPreset("custom");
       listingInput.value = urlParam;
-      void launchScenario(true);
-    } else if (presetParam && SAMPLE_PRESETS[presetParam]) {
-      selectPreset(presetParam);
-      void launchScenario(true);
+    } else {
+      selectPreset(presetParam && SAMPLE_PRESETS[presetParam] ? presetParam : "marbella-flat");
     }
-  } catch {}
+  } catch {
+    selectPreset("marbella-flat");
+  }
 })();

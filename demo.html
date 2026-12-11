@@ -211,146 +211,144 @@
       <div id="analysisReady" hidden>
         <p id="agencyCallNote" class="agency-call-note" hidden role="note"></p>
 
-        <div id="agencyUpsideBanner" class="agency-upside-banner" hidden>
-          <span class="agency-upside-icon" aria-hidden="true">✓</span>
-          <div id="agencyUpsideText"></div>
-        </div>
-
-        <div class="agency-score-panel">
-          <div class="agency-score-dial" id="leadScoreDial" aria-label="Lead priority score">
-            <strong id="leadScoreValue">—</strong><span id="leadScoreOutOf">/ 100</span>
+        <!-- BLOCK 1: a closer's five-second view: opportunity, next action, priority -->
+        <section class="agency-exec-block agency-exec-block-closer" aria-label="Closer overview">
+          <div id="agencyUpsideBanner" class="agency-upside-banner" hidden>
+            <span class="agency-upside-icon" aria-hidden="true">✓</span>
+            <div id="agencyUpsideText"></div>
           </div>
-          <div class="agency-score-context">
-            <div class="agency-score-toprow">
-              <div>
-                <p class="demo-number">BUYER PRIORITY · NOT A SALE PROBABILITY</p>
-                <h3 id="agencyLeadGrade">Buyer priority</h3>
-              </div>
-              <div class="agency-mood-pill" id="agencySentiment" hidden>
-                <span class="mood-kicker">Buyer Call Mood:</span>
-                <strong id="agencySentimentLabel">Positive &amp; Engaged</strong>
-              </div>
-            </div>
 
-            <ul id="agencyExecutiveBullets" class="agency-exec-bullets"></ul>
-            <p id="agencyLeadReason" class="agency-reason-clean"></p>
-
-            <div class="agency-chip-row">
-              <span id="agencyLeadStatus" class="agency-chip"></span>
-              <span id="agencyLeadConfidence" class="agency-chip"></span>
-              <span id="agencyCompleteness" class="agency-chip"></span>
-            </div>
-
-            <details id="agencyRubricDetails" class="agency-rubric-accordion" hidden>
-              <summary>View priority rubric and arithmetic review</summary>
-              <div class="agency-rubric-inner">
-                <p id="agencyRawFormula" class="agency-raw-formula"></p>
-                <p id="agencyScoreAudit" class="agency-score-audit" hidden></p>
-                <p id="agencySentimentSummary" class="agency-sentiment-summary" hidden></p>
+          <div class="agency-closer-grid">
+            <article class="agency-handoff-card">
+              <div class="agency-handoff-head">
+                <div>
+                  <p class="demo-number">YOUR SALES HANDOFF</p>
+                  <h3>Ready for your closer's callback.</h3>
+                </div>
+                <button type="button" class="outline" id="copyAgencyBrief">Copy CRM / WhatsApp Brief</button>
               </div>
-            </details>
+              <p id="agencyHandoffBrief"></p>
+              <div class="agency-next-action"><span>NEXT BEST ACTION</span><p id="agencyNextAction"></p></div>
+            </article>
+            <article class="agency-score-panel" aria-label="Buyer priority">
+              <div class="agency-score-head">
+                <div class="agency-score-dial" id="leadScoreDial" aria-label="Lead priority score">
+                  <strong id="leadScoreValue">—</strong><span id="leadScoreOutOf">/ 100</span>
+                </div>
+                <div class="agency-score-context">
+                  <p class="demo-number">BUYER PRIORITY</p>
+                  <h3 id="agencyLeadGrade">Buyer priority</h3>
+                </div>
+              </div>
+              <ul id="agencyExecutiveBullets" class="agency-exec-bullets"></ul>
+              <p id="agencyLeadReason" class="agency-reason-clean"></p>
+              <div class="agency-chip-row">
+                <span id="agencyLeadStatus" class="agency-chip"></span>
+                <span id="agencyLeadConfidence" class="agency-chip"></span>
+                <span id="agencyCompleteness" class="agency-chip"></span>
+              </div>
+            </article>
           </div>
-        </div>
-
-        <section class="agency-experience" id="agencyExperience" aria-labelledby="agencyExperienceTitle">
-          <div class="agency-experience-heading">
-            <div>
-              <p class="demo-number">BUYER EXPERIENCE · AGENT QUALITY · SEPARATE FROM LEAD PRIORITY</p>
-              <h3 id="agencyExperienceTitle">How Sarah handled the human experience</h3>
-              <p>Five transcript-based dimensions assess Sarah's conduct, not the buyer's desirability or likelihood to purchase.</p>
-            </div>
-            <div class="agency-experience-overall" aria-label="Buyer Experience average">
-              <strong id="agencyExperienceOverall">—</strong><span>/ 5</span>
-            </div>
-          </div>
-          <p id="agencyExperienceStatus" class="agency-experience-status">Waiting for post-call evaluation…</p>
-          <div id="agencyExperienceRows" class="agency-experience-rows"></div>
-          <div id="agencyViewingAlignment" class="agency-viewing-alignment" hidden></div>
-          <details class="agency-experience-evidence" id="agencyExperienceEvidence" hidden>
-            <summary>Why these scores? Transcript evidence &amp; evaluator notes</summary>
-            <div id="agencyExperienceEvidenceBody" class="agency-experience-evidence-body"></div>
-          </details>
-          <p class="agency-experience-disclaimer">Model-judged assessment of the interaction, not direct buyer feedback. A low experience grade is an agent-improvement signal—not a penalty to the buyer's lead score. Scores are unavailable for older calls that weren't evaluated with this rubric.</p>
         </section>
 
-        <details id="agencySentimentDetails" class="agency-sentiment-details" hidden>
-          <summary>Conversation quality &amp; sentiment breakdown</summary>
-          <div class="agency-sentiment-detail-body">
-            <p class="demo-number">ELEVENLABS SENTIMENT · MODEL-ESTIMATED</p>
-            <div class="agency-sentiment-metrics">
-              <div><span>Overall sentiment</span><strong id="agencyOverallSentiment">—</strong></div>
-              <div><span>Overall frustration</span><strong id="agencyOverallFrustration">—</strong></div>
-              <div><span>Highest frustration turn</span><strong id="agencyPeakFrustration">—</strong></div>
-              <div><span>Scored buyer turns</span><strong id="agencySentimentTurns">—</strong></div>
+        <!-- BLOCK 2: six facts a human agent needs before dialing -->
+        <section class="agency-exec-block agency-exec-block-buyer" aria-labelledby="agencySnapshotTitle">
+          <div class="agency-buyer-heading">
+            <div><p class="demo-number">THE BUYER SNAPSHOT</p><h3 id="agencySnapshotTitle">Six things your closer needs to know</h3></div>
+          </div>
+          <dl class="agency-buyer-facts" id="agencyBuyerFacts"></dl>
+          <div class="agency-snapshot-context">
+            <div class="agency-property-fit-compact">
+              <strong>Advertised property fit</strong>
+              <span id="agencyPropertyFitStatus"></span>
+              <p id="agencyPropertyFitReason"></p>
             </div>
-            <p>Buyer sentiment by conversation turn</p>
-            <div id="agencySentimentTrajectory" class="agency-sentiment-trajectory" role="list" aria-label="Sentiment and frustration for each scored buyer turn"></div>
-            <p id="agencySentimentReview" class="agency-sentiment-review"></p>
-            <p class="agency-sentiment-disclaimer">ElevenLabs sentiment scores are model estimates, not satisfaction or purchase probabilities. They can misread tone, accents, disagreement or impatience. Review the conversation before drawing conclusions; never use these scores to alter buyer priority.</p>
+            <div class="agency-verify-compact" id="agencyVerifyCard" hidden>
+              <strong>Still to verify</strong><p id="agencyOpenQuestions"></p>
+            </div>
           </div>
-        </details>
+        </section>
 
-        <div class="agency-buyer-heading">
-          <div><p class="demo-number">THE BUYER PROFILE</p><h3>What Sarah established</h3></div>
-          <p>Buyer-stated details with open questions clearly marked.</p>
-        </div>
-        <dl class="agency-buyer-facts" id="agencyBuyerFacts"></dl>
-
-        <div class="agency-insights-grid">
-          <article class="agency-insight-card">
-            <div class="agency-insight-label">WHY THE BUYER CLICKED</div>
-            <h3>Initial attraction</h3>
-            <p id="agencyAttraction"></p>
-          </article>
-          <article class="agency-insight-card">
-            <div class="agency-insight-label">ADVERTISED LISTING</div>
-            <h3>Property fit</h3>
-            <p class="agency-fit-status" id="agencyPropertyFitStatus"></p>
-            <p id="agencyPropertyFitReason"></p>
-          </article>
-          <article class="agency-insight-card">
-            <div class="agency-insight-label">PORTFOLIO EXPANSION</div>
-            <h3>Alternative search direction</h3>
-            <p id="agencyAlternativeDirection"></p>
-          </article>
-          <article class="agency-insight-card">
-            <div class="agency-insight-label">GAPS FLAGGED FOR HUMAN CLOSER</div>
-            <h3>Still to verify</h3>
-            <p id="agencyOpenQuestions"></p>
-          </article>
-        </div>
-
-        <div class="agency-handoff-card">
-          <div class="agency-handoff-head">
-            <div><p class="demo-number">THE HUMAN AGENT'S HANDOFF</p><h3>Ready for your closer’s callback.</h3></div>
-            <button type="button" class="outline" id="copyAgencyBrief">Copy buyer brief</button>
+        <!-- BLOCK 3: confident next step, with technical details kept on request -->
+        <section class="agency-exec-block agency-exec-block-close" aria-label="Agency next steps and optional quality review">
+          <div class="agency-closing-cta">
+            <div class="agency-closing-copy">
+              <span class="closing-eyebrow">TURN BUYER CONVERSATIONS INTO SALES INTELLIGENCE</span>
+              <h3>Want briefs like this landing in your team's WhatsApp &amp; CRM on every portal enquiry?</h3>
+              <p>Give your agents the buyer's priorities, what matters, and the next step—before they call. Let's scope the channels and handoff for your agency.</p>
+            </div>
+            <div class="agency-closing-buttons">
+              <a href="#booking" class="btn btn-closing-primary booking">Book a 15-Min Agency Call →</a>
+              <button type="button" class="btn btn-closing-secondary" id="copyAgencyBriefBottom">Copy buyer brief</button>
+            </div>
           </div>
-          <p id="agencyHandoffBrief"></p>
-          <div class="agency-next-action"><span>RECOMMENDED NEXT ACTION</span><p id="agencyNextAction"></p></div>
-        </div>
 
-        <div class="agency-closing-cta">
-          <div class="agency-closing-copy">
-            <span class="closing-eyebrow">DEPLOY SARAH ACROSS YOUR LISTINGS</span>
-            <h3>Want your sales team to receive useful buyer briefs from their enquiries?</h3>
-            <p>Experience the demo now. We'll scope any portal triggers, WhatsApp delivery and CRM integration with your agency. Outcomes and return on investment depend on the deployment and actual sales.</p>
-          </div>
-          <div class="agency-closing-buttons">
-            <a href="#booking" class="btn btn-closing-primary booking">Book 15-Min Agency Setup Call →</a>
-            <button type="button" class="btn btn-closing-secondary" id="copyAgencyBriefBottom">Copy This Sample Brief</button>
-          </div>
-        </div>
+          <details id="agencyAuditDrawer" class="agency-audit-drawer">
+            <summary id="agencyAuditSummary">View Call Quality, Buyer Experience &amp; Scoring Rubric</summary>
+            <div class="agency-audit-body">
+              <section class="agency-audit-section agency-experience" id="agencyExperience" aria-labelledby="agencyExperienceTitle">
+                <div class="agency-experience-heading">
+                  <div>
+                    <p class="demo-number">BUYER EXPERIENCE</p>
+                    <h3 id="agencyExperienceTitle">How Sarah handled the human experience</h3>
+                  </div>
+                  <div class="agency-experience-overall" aria-label="Buyer Experience average">
+                    <strong id="agencyExperienceOverall">—</strong><span>/ 5</span>
+                  </div>
+                </div>
+                <p id="agencyExperienceStatus" class="agency-experience-status">Waiting for post-call evaluation…</p>
+                <div id="agencyExperienceRows" class="agency-experience-rows"></div>
+                <div id="agencyViewingAlignment" class="agency-viewing-alignment" hidden></div>
+                <div class="agency-experience-evidence" id="agencyExperienceEvidence" hidden>
+                  <h4>Transcript evidence &amp; evaluator notes</h4>
+                  <div id="agencyExperienceEvidenceBody" class="agency-experience-evidence-body"></div>
+                </div>
+              </section>
 
-        <div class="agency-quality">
-          <div><p class="demo-number">CONVERSATION QUALITY &amp; REVIEW CHECKS</p><p id="agencyQualityChecks"></p></div>
-          <p id="agencyAnalysisVersion"></p>
-        </div>
-        <details id="agencyQualityDetails" class="agency-evaluations" hidden>
-          <summary>View each guardrail evaluation and explanation</summary>
-          <div id="agencyEvaluationList" class="agency-evaluation-list"></div>
-          <p>Automated checks assess selected conversational and qualification behaviors. They do not prove the conversation was error-free; human review is still needed.</p>
-        </details>
-        <p class="agency-view-disclaimer">Based on your actual demo conversation. Scores, sentiment and property fit are estimates requiring human review. The browser demo does not push data to agency CRMs.</p>
+              <section class="agency-audit-section">
+                <div class="agency-quality">
+                  <div><p class="demo-number">CONVERSATION QUALITY CHECKS</p><h3>Six qualification checks</h3><p id="agencyQualityChecks"></p></div>
+                </div>
+                <div id="agencyQualityDetails" class="agency-evaluations" hidden>
+                  <div id="agencyEvaluationList" class="agency-evaluation-list"></div>
+                </div>
+              </section>
+
+              <section class="agency-audit-section">
+                <div class="agency-quality">
+                  <div><p class="demo-number">LEAD SCORING</p><h3>Priority rubric &amp; arithmetic</h3><p id="agencyAnalysisVersion"></p></div>
+                </div>
+                <div id="agencyRubricDetails" class="agency-rubric-accordion" hidden>
+                  <div class="agency-rubric-inner">
+                    <p id="agencyRawFormula" class="agency-raw-formula"></p>
+                    <p id="agencyScoreAudit" class="agency-score-audit" hidden></p>
+                  </div>
+                </div>
+              </section>
+
+              <section class="agency-audit-section" id="agencySentimentDetails" hidden>
+                <div class="agency-audit-sentiment-head">
+                  <div><p class="demo-number">CONVERSATION SENTIMENT</p><h3>Buyer mood &amp; engagement</h3></div>
+                  <div class="agency-mood-pill" id="agencySentiment" hidden>
+                    <span class="mood-kicker">Call mood:</span>
+                    <strong id="agencySentimentLabel">—</strong>
+                  </div>
+                </div>
+                <p id="agencySentimentSummary" class="agency-sentiment-summary" hidden></p>
+                <div class="agency-sentiment-metrics">
+                  <div><span>Overall sentiment</span><strong id="agencyOverallSentiment">—</strong></div>
+                  <div><span>Overall frustration</span><strong id="agencyOverallFrustration">—</strong></div>
+                  <div><span>Highest frustration turn</span><strong id="agencyPeakFrustration">—</strong></div>
+                  <div><span>Scored buyer turns</span><strong id="agencySentimentTurns">—</strong></div>
+                </div>
+                <div id="agencySentimentTrajectory" class="agency-sentiment-trajectory" role="list" aria-label="Sentiment and frustration for each scored buyer turn"></div>
+                <p id="agencySentimentReview" class="agency-sentiment-review"></p>
+              </section>
+            </div>
+          </details>
+        </section>
+
+        <p class="agency-view-disclaimer">AI-generated brief for human sales review. Browser demo does not push data to external CRMs.</p>
       </div>
     </section>
   </section>

@@ -485,6 +485,69 @@ function renderExecutiveMood(report) {
     " for possible friction. The score cannot establish the cause.":"";
 }
 
+// Independent conversation-quality evaluation: does not modify lead priority.
+const EXPERIENCE_NAMES={
+  buyer_experience_feeling_heard:"Feeling heard",
+  buyer_experience_intelligent_response:"Intelligent responsiveness",
+  buyer_experience_low_friction:"Avoiding unnecessary friction",
+  buyer_experience_natural_flow:"Natural conversation",
+  buyer_experience_agency_trust:"Agency representation"
+};
+function renderBuyerExperience(report){
+  const exp=report.buyer_experience||{},dims=exp.dimensions||{};
+  const score=exp.status==="scored"&&Number.isFinite(exp.overall)?exp.overall:null;
+  $("agencyExperienceOverall").textContent=score===null?"—":score.toFixed(1);
+  const filled=Object.entries(EXPERIENCE_NAMES).filter(([id])=>Number.isInteger(dims[id]?.score)&&dims[id].score>=1&&dims[id].score<=5).length;
+  $("agencyExperienceStatus").textContent=score!==null?
+    "Five transcript-judged ratings · LC-BXE-1.0 · Separate from Buyer Priority":
+    filled>0?"Partial evaluation ("+filled+"/5 dimensions). No aggregate grade until all five are available.":
+      "This call does not have Buyer Experience scores yet. New completed calls are evaluated with LC-BXE-1.0.";
+  const rows=$("agencyExperienceRows"),evidence=$("agencyExperienceEvidenceBody");
+  rows.replaceChildren();evidence.replaceChildren();
+  let hasNotes=false;
+  for(const [id,name] of Object.entries(EXPERIENCE_NAMES)){
+    const x=dims[id]||{},valid=Number.isInteger(x.score)&&x.score>=1&&x.score<=5;
+    const row=element("div",null,"agency-experience-row");
+    const header=element("div",null,"agency-experience-row-header");
+    header.append(element("strong",name),element("span",valid?x.score+"/5":"Not scored"));
+    const track=element("div",null,"agency-experience-meter");
+    const fill=element("span",null,"agency-experience-meter-fill");
+    fill.style.width=(valid?x.score/5*100:0)+"%";
+    track.append(fill);track.setAttribute("role","img");
+    track.setAttribute("aria-label",name+": "+(valid?x.score+" out of five":"not scored"));
+    row.append(header,track);
+    rows.append(row);
+    if(valid&&typeof x.rationale==="string"&&x.rationale.trim()){
+      const detail=element("div",null,"agency-experience-evidence-item");
+      const heading=element("div",name+" · "+x.score+"/5","agency-experience-evidence-name");
+      detail.append(heading,element("p",cleanDisplayString(x.rationale)));
+      if(Array.isArray(x.evidence)){
+        for(const e of x.evidence.slice(0,2)){
+          if(!Number.isFinite(e.time_seconds)||typeof e.quote!=="string")continue;
+          const t=Math.max(0,Math.floor(e.time_seconds));
+          const time=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+          detail.append(element("blockquote",time+" · "+(e.speaker==="user"?"Buyer":"Sarah")+": “"+e.quote+"”"));
+        }
+      }
+      evidence.append(detail);hasNotes=true;
+    }
+  }
+  $("agencyExperienceEvidence").hidden=!hasNotes;
+  const alignment=report.viewing_alignment||null;
+  const note=$("agencyViewingAlignment");
+  note.hidden=!alignment?.flag_for_review;
+  if(!note.hidden){
+    const t=Math.max(0,Math.floor(alignment.viewing_requested_at_seconds||0));
+    const mark=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+    note.replaceChildren(element("strong","Possible viewing-intent friction"),
+      element("p","A viewing was requested around "+mark+
+        ". The transcript contains "+alignment.post_request_nonlogistics_questions+
+        " later non-logistics questions across approximately "+
+        alignment.agent_response_window_seconds+
+        " seconds. Review the conversation before assigning a cause or conclusion."));
+  }
+}
+
 function renderEvaluationDetails(report) {
   const details = report.evaluation_details || {};
   const box = $("agencyQualityDetails"), list = $("agencyEvaluationList");
@@ -651,6 +714,7 @@ function displayAgencyReport(report) {
   setAgencyText("agencyNextAction", cleanDisplayString(f.agency_follow_up_recommendation), "Review buyer profile and follow up directly.");
 
   renderExecutiveMood(report);
+  renderBuyerExperience(report);
   renderEvaluationDetails(report);
 
   const checks = Object.values(report.evaluations || {});
@@ -735,6 +799,16 @@ function agencyBriefToText(report) {
     "",
     "RECOMMENDED NEXT ACTION:",
     cleanDisplayString(f.agency_follow_up_recommendation) || "Review conversation before callback.",
+    "",
+    "AGENT QUALITY — BUYER EXPERIENCE (INTERNAL REVIEW, NOT A BUYER SCORE)",
+    report.buyer_experience?.status==="scored" ?
+      ("Buyer Experience: "+report.buyer_experience.overall.toFixed(1)+"/5 (model-judged)") :
+      "Buyer Experience: Not scored for this conversation",
+    ...Object.entries(EXPERIENCE_NAMES).map(([id,name])=>{
+      const x=report.buyer_experience?.dimensions?.[id];
+      return name+": "+(Number.isInteger(x?.score)&&x.score>=1&&x.score<=5 ? x.score+"/5":"Not scored")+
+        (typeof x?.rationale==="string"&&x.rationale.trim() ? " — "+cleanDisplayString(x.rationale).slice(0,250):"");
+    }),
     "",
     "Generated live via Leadcentral AI Buyer Qualification."
   ].join("\n");

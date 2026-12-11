@@ -790,3 +790,34 @@
 
 /* Public asking price provenance remains readable as a separate line. */
 .demo-property-info .property-price-note{display:block;margin-top:6px;line-height:1.55;letter-spacing:0;font-size:12px;color:#6b7b97}
+
+/* Human Buyer Experience panel — separate from the buyer lead score. */
+.agency-experience{border:1px solid #dfe6f3;background:linear-gradient(180deg,#fcfdff,#fff 60%);border-radius:18px;padding:26px 30px;margin:23px 0 20px;box-shadow:0 10px 38px rgba(20,40,90,.035)}
+.agency-experience-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:22px}
+.agency-experience-heading h3{margin:8px 0 9px;font-size:clamp(1.35rem,2vw,1.9rem);line-height:1.2;letter-spacing:-.03em;color:#142545}
+.agency-experience-heading p:not(.demo-number){margin:0;color:#52617d;line-height:1.65;max-width:560px;font-size:.94rem}
+.agency-experience-overall{flex-shrink:0;display:flex;align-items:baseline;gap:4px;padding:12px 18px;border:1px solid #dce5f6;background:#f5f8ff;border-radius:13px;font-variant-numeric:tabular-nums}
+.agency-experience-overall strong{font-size:clamp(1.7rem,2.9vw,2.3rem);line-height:1;color:#214ada;letter-spacing:-.04em}
+.agency-experience-overall span{font-size:.87rem;color:#63738e}
+.agency-experience-status{color:#697993;font-size:.83rem;margin:14px 0 22px}
+.agency-experience-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 26px}
+.agency-experience-row{min-width:0}
+.agency-experience-row-header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px;color:#21314e;font-size:.89rem}
+.agency-experience-row-header strong{font-weight:650}
+.agency-experience-row-header span{white-space:nowrap;font-size:.82rem;font-weight:700;color:#455876;font-variant-numeric:tabular-nums}
+.agency-experience-meter{display:block;width:100%;height:8px;border-radius:999px;background:#e8ecf5;overflow:hidden}
+.agency-experience-meter-fill{display:block;height:100%;background:#3562e7;border-radius:999px;transition:width .25s ease}
+.agency-viewing-alignment{background:#fffaf0;border:1px solid #f1dfb8;border-left:3px solid #d49b3f;color:#5d4726;border-radius:10px;padding:14px 17px;margin-top:22px}
+.agency-viewing-alignment strong{font-size:.91rem}
+.agency-viewing-alignment p{margin:7px 0 0;line-height:1.65;font-size:.85rem}
+.agency-experience-evidence{margin-top:22px;border:1px solid #e4e9f4;border-radius:12px;overflow:hidden;background:#fff}
+.agency-experience-evidence summary{cursor:pointer;padding:15px 18px;font-size:.88rem;font-weight:700;color:#294469}
+.agency-experience-evidence summary:hover{background:#f6f8fe}
+.agency-experience-evidence-body{padding:0 18px 13px}
+.agency-experience-evidence-item{padding:14px 0;border-top:1px solid #eef0f7}
+.agency-experience-evidence-name{font-weight:700;color:#213455;font-size:.88rem}
+.agency-experience-evidence-item p{margin:6px 0;line-height:1.65;font-size:.85rem;color:#53617c}
+.agency-experience-evidence-item blockquote{margin:9px 0 2px;padding:7px 11px;background:#f6f8fc;border-left:2px solid #bccaf1;color:#40546e;font-size:.81rem;line-height:1.5}
+.agency-experience-disclaimer{margin:18px 0 0;color:#738097;font-size:.78rem;line-height:1.55}
+@media(max-width:720px){.agency-experience{padding:20px}.agency-experience-rows{grid-template-columns:1fr}.agency-experience-heading{gap:12px}.agency-experience-overall{padding:9px 11px}}
+@media(prefers-reduced-motion:reduce){.agency-experience-meter-fill{transition:none}}

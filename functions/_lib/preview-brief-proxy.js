@@ -50,7 +50,7 @@ export async function previewBriefProxy(request,endpoint){
       headers:{"content-type":"application/json; charset=utf-8",
         "cache-control":"private, no-store","x-content-type-options":"nosniff"}
     });
-  }catch{
-    return json({status:"unavailable",error:"Secure reporting service is not reachable from the preview."},503);
+  }catch(e){
+    return json({status:"unavailable",error:"Secure reporting service is not reachable from the preview.",diagnostic:String(e?.name||"error")+": "+String(e?.message||"").slice(0,140)},503);
   }
 }

@@ -1,7 +1,7 @@
 // Read only the browser visitor's own finished Leadcentral conversation.
 // ElevenLabs API key stays exclusively in Cloudflare's server environment.
 // The signed token and the nonce stored with this exact conversation must match.
-import {json,configured,verifyProof,DEMO_AGENT_ID} from "../_lib/demo-auth.js";
+import {json,configured,verifyProof,originAllowed,DEMO_AGENT_ID} from "../_lib/demo-auth.js";
 const FIELDS=[
   "property_type_and_purpose","target_neighborhoods","buying_timeline","budget_range",
   "must_haves_and_nice_haves","property_type_preferences","hard_feature_requirements","property_dealbreakers",
@@ -50,9 +50,8 @@ async function resolveByVerifiedNonce(env,proof){
 }
 
 export async function onRequestPost({request,env}){
-  if(!configured(env))return json({status:"unavailable",message:"Agency View has not been connected to ElevenLabs on the website server yet."},503);
-  const origin=request.headers.get("origin")||"";
-  if(origin&&!/^https:\/\/(?:www\.)?leadcentral\.com$/i.test(origin))
+  if(!configured(env))return json({status:"unavailable",message:"Agency View post-call credentials are not configured on this environment yet."},503);
+  if(!originAllowed(request))
     return json({status:"error",message:"Origin not allowed."},403);
   const length=Number(request.headers.get("content-length")||0);
   if(length>1000)return json({status:"error",message:"Request too large."},413);
@@ -74,7 +73,7 @@ export async function onRequestPost({request,env}){
     });
   }catch{return json({status:"processing",message:"Waiting for the conversation service to respond."});}
   if(response.status===401||response.status===403)
-    return json({status:"unavailable",message:"The website needs an ElevenLabs API key with conversation-read permission."},503);
+    return json({status:"unavailable",message:"The server requires conversation-read credentials to load the post-call Agency Brief."},503);
   if(!response.ok&&response.status!==404)
     return json({status:"processing",message:"Post-call analysis is not available yet."});
   let call=null;
@@ -87,7 +86,7 @@ export async function onRequestPost({request,env}){
   if(call?.agent_id!==DEMO_AGENT_ID||
      call?.conversation_initiation_client_data?.dynamic_variables?.demo_session_nonce!==proof.nonce){
     call=await resolveByVerifiedNonce(env,proof);
-    if(!call)return json({status:"processing",message:"Waiting for ElevenLabs to match this browser session with the recorded conversation."});
+    if(!call)return json({status:"processing",message:"Matching your browser session with the completed call record…"});
   }
   const started=Number(call.metadata?.start_time_unix_secs||0);
   if(!started||started<proof.issued-120||started>proof.issued+90*60)
@@ -96,11 +95,11 @@ export async function onRequestPost({request,env}){
   // internet drops, despite successfully extracting buyer intelligence.
   // Show genuine post-call analysis with an explicit interruption warning.
   if(call.status!=="done"&&call.status!=="failed")
-    return json({status:"processing",message:"Sarah has finished speaking. ElevenLabs is preparing the buyer intelligence."});
+    return json({status:"processing",message:"Sarah has finished speaking. Preparing your structured buyer intelligence brief…"});
   if(!call.analysis?.data_collection_results||!Object.keys(call.analysis.data_collection_results).length){
     return call.status==="failed"?
       json({status:"unavailable",message:"The call was interrupted before any usable buyer intelligence could be extracted."}):
-      json({status:"processing",message:"Sarah has finished speaking. ElevenLabs is preparing the buyer intelligence."});
+      json({status:"processing",message:"Sarah has finished speaking. Preparing your structured buyer intelligence brief…"});
   }
   const source=call.analysis.data_collection_results;
   const fields={};
@@ -191,6 +190,6 @@ export async function onRequestPost({request,env}){
     evaluation_details,sentiment,sentiment_turns,score_audit,
     analysis_version:fields.lead_score_rubric_version||null,
     call_status:call.status,
-    call_note:call.status==="failed"?"Call interrupted — ElevenLabs extracted information from the conversation before it disconnected. Some buyer details or qualification answers may be missing.":null,
+    call_note:call.status==="failed"?"Call ended early — Leadcentral extracted confirmed buyer details before disconnect. Unanswered items remain flagged for your agent.":null,
     disclaimer:"Prepared from the call. Not independently verified and not yet delivered to an agency CRM."});
 }

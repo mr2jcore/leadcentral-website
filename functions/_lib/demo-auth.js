@@ -12,6 +12,17 @@ export function serverSecret(env){
 export function configured(env){
   return Boolean(String(env.ELEVENLABS_API_KEY||"").trim()&&serverSecret(env));
 }
+export function originAllowed(request){
+  const origin=request.headers.get("origin")||"";
+  if(!origin)return true;
+  if(/^https:\/\/(?:[a-z0-9-]+\.)?leadcentral\.com$/i.test(origin))return true;
+  try{
+    const reqOrigin=new URL(request.url).origin;
+    if(origin.toLowerCase()===reqOrigin.toLowerCase()&&
+       /^https:\/\/(?:[a-z0-9-]+\.)*leadcentral[a-z0-9-]*\.pages\.dev$/i.test(origin))return true;
+  }catch{}
+  return false;
+}
 function hex(bytes){return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");}
 async function keyFor(env){
   const secret=serverSecret(env);

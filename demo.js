@@ -828,7 +828,7 @@ function agencyBriefToText(report) {
     line("budget_range","Budget / confirmation status"),
     line("buying_timeline","Timeline"),
     line("target_neighborhoods","Location"),
-    line("property_type_preferences","Property type"),
+    "Property type: "+formatFactValue(f.property_type_preferences||f.property_type_and_purpose).text,
     line("hard_feature_requirements","Must-haves"),
     line("property_dealbreakers","Dealbreakers"),
     line("listing_interest_scope","Listing scope"),

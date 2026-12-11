@@ -114,9 +114,9 @@ function displayAgencyIdentity(data, listingUrl) {
   } catch {}
   const copy = element("div");
   copy.append(
-    element("span", "Scenario listing source", "demo-agency-kicker"),
+    element("span", "Original public listing website", "demo-agency-kicker"),
     element("strong", name),
-    element("span", "Browser Sandbox Scenario · Live voice qualification preview", "demo-agency-disclaimer")
+    element("span", "Public website identity · not an agency endorsement", "demo-agency-disclaimer")
   );
   target.append(logo, copy);
 }
@@ -127,6 +127,10 @@ function displayResult(data, listingUrl) {
   const agency = $("agencyInfo"); agency.replaceChildren();
   const market = $("marketInfo"); market.replaceChildren();
   displayAgencyIdentity(data, listingUrl);
+  const caption=document.querySelector(".demo-property-caption");
+  if(caption)caption.textContent=currentPresetKey==="custom"?
+    "Your public listing · original source linked below":
+    "Illustrative Sample Listing · details retrieved from the original public source";
   const original = data?.property?.source || listingUrl;
   currentScrapedPrice = typeof data?.property?.askingPrice === "number" ? data.property.askingPrice : null;
 
@@ -895,8 +899,9 @@ async function launchScenario(autoScroll = true) {
     } finally { clearTimeout(timeout); }
     displayResult(data, url.href);
     const warnings = (data.warnings || []).slice(0, 2).join("; ");
-    showState(warnings ? "Public listing research has gaps: " + warnings :
-      "Public listing preview ready. Review the property, then begin your buyer conversation.", Boolean(warnings));
+    showState(warnings ? "Listing research has gaps: " + warnings :
+      (currentPresetKey==="custom"?"Your public property listing is ready.":"Illustrative Sample Listing loaded from its public source.")+
+      " Review the property, then begin your buyer conversation.", Boolean(warnings));
   } catch (err) {
     displayResult(null, url.href);
     showState("Live page scrape unavailable (" + (err.name === "AbortError" ? "timed out" : err.message) +

@@ -845,7 +845,7 @@ async function copyBriefHandler(btnEl, defaultLabel) {
   try {
     await navigator.clipboard.writeText(agencyBriefToText(lastAgencyReport));
     btnEl.textContent = "Copied ✓";
-    setTimeout(() => { btnEl.textContent = defaultLabel; }, 2600);
+    setTimeout(() => { btnEl.textContent = document.body.classList.contains("brief-preview-mode") ? "Copy example brief" : defaultLabel; }, 2600);
   } catch {
     btnEl.textContent = "Copy unavailable";
   }
@@ -1059,4 +1059,52 @@ $("copyBriefing").addEventListener("click", async () => {
   } catch {
     selectPreset("marbella-flat");
   }
+})();
+
+
+// Pinned, anonymized design fixture for repeatable Agency Brief review.
+// The saved snapshot is public DEMO data and contains no identifying call
+// metadata, contact details, raw transcript, audio or authorization tokens.
+// Never permit this shortcut on the live production domain.
+(function showSavedAgencyBriefPreview() {
+  let params;
+  try { params=new URLSearchParams(location.search); } catch { return; }
+  if(params.get("brief")!=="last-call") return;
+  const host=location.hostname.toLowerCase();
+  const onDesignPreview=host==="redesign-v2.leadcentral-website.pages.dev" ||
+    /^[0-9a-f]{8}\.leadcentral-website\.pages\.dev$/.test(host);
+  if(!onDesignPreview) return;
+
+  document.body.classList.add("brief-preview-mode");
+  document.title="Saved Agency Brief Preview | Leadcentral";
+  output.hidden=false;
+  const view=$("agencyView");
+  const marker=view.querySelector(".agency-view-marker");
+  if(marker) marker.textContent="SAVED CALL · DESIGN PREVIEW";
+  const note=element("aside",null,"agency-saved-preview-notice");
+  note.setAttribute("role","note");
+  const title=element("strong","Saved Agency Brief — December 11, 2026");
+  const description=element("p",
+    "Anonymized snapshot of a completed buyer role-play. Scores and extracted buyer criteria are from that call. No microphone, new call, or live reporting is required. This fixture stays fixed while you refine the layout.");
+  const newDemo=element("a","Start a live demo");
+  newDemo.href="/demo"; newDemo.className="agency-preview-new-call";
+  note.append(title,description,newDemo);
+  view.insertBefore(note,view.firstChild);
+  reportState("pending","Opening the saved example brief…");
+
+  void import("/preview/agency-brief-last-call.js?v=20261211-1")
+    .then(({default: snapshot}) => {
+      if(snapshot?.preview_metadata?.source!=="anonymized-snapshot" ||
+         snapshot?.status!=="ready" || !snapshot?.fields) {
+        throw Error("Saved brief is not valid");
+      }
+      displayAgencyReport(snapshot);
+      // The design preview is not a real-time report and must not imply so.
+      const copy=$("copyAgencyBrief"),bottom=$("copyAgencyBriefBottom");
+      if(copy)copy.textContent="Copy example brief";
+      if(bottom)bottom.textContent="Copy example brief";
+      if(marker)marker.textContent="SAVED CALL · DESIGN PREVIEW";
+    })
+    .catch(() => reportState("unavailable",
+      "The saved example brief could not be loaded. Please reload this preview."));
 })();

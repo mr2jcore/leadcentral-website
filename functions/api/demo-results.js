@@ -2,6 +2,74 @@
 // ElevenLabs API key stays exclusively in Cloudflare's server environment.
 // The signed token and the nonce stored with this exact conversation must match.
 import {json,configured,verifyProof,originAllowed,DEMO_AGENT_ID} from "../_lib/demo-auth.js";
+// LC-BXE-1.0: independent agent-conduct evaluation, NEVER part of buyer priority.
+// Numeric 1-5 scores come only from ElevenLabs post-call criteria; 0/absent is unscored.
+const EXPERIENCE_AXES=[
+  ["buyer_experience_feeling_heard","Feeling heard"],
+  ["buyer_experience_intelligent_response","Intelligent responsiveness"],
+  ["buyer_experience_low_friction","Avoiding unnecessary friction"],
+  ["buyer_experience_natural_flow","Natural conversation"],
+  ["buyer_experience_agency_trust","Agency representation"]
+];
+function transcriptQuoteEvidence(rationale,transcript){
+  if(typeof rationale!=="string"||!Array.isArray(transcript))return [];
+  const quotes=[...rationale.matchAll(/[“"]([^”"]{8,150})[”"]|[‘']([^’']{8,150})[’']/g)]
+    .map(x=>(x[1]||x[2]||"").replace(/\s+/g," ").trim()).slice(0,7);
+  const items=[];
+  for(const q of quotes){
+    const target=q.toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[.!?.,]+$/g,"");
+    const turn=transcript.find(t=>["user","agent"].includes(t?.role)&&
+      typeof t.message==="string"&&
+      t.message.toLowerCase().replace(/[\u2018\u2019]/g,"'").includes(target));
+    if(!turn||!Number.isFinite(turn.time_in_call_secs))continue;
+    if(items.some(x=>x.time_seconds===Math.round(turn.time_in_call_secs)))continue;
+    items.push({time_seconds:Math.round(turn.time_in_call_secs),speaker:turn.role,quote:q.slice(0,145)});
+    if(items.length>=2)break;
+  }
+  return items;
+}
+function buyerExperience(call){
+  const evaluations=call?.analysis?.evaluation_criteria_results||{};
+  const dims={};let assessed=0,total=0;
+  for(const [key,label] of EXPERIENCE_AXES){
+    const x=evaluations[key]||{};
+    const score=typeof x.score==="number"&&Number.isInteger(x.score)&&
+      x.score>=1&&x.score<=5?x.score:null;
+    const rationale=typeof x.rationale==="string"?x.rationale.slice(0,800):"";
+    if(score!==null){total+=score;assessed++;}
+    dims[key]={label,score,rationale,evidence:transcriptQuoteEvidence(rationale,call.transcript)};
+  }
+  // Aggregate only when all five dimensions were actually scored.
+  return {version:"LC-BXE-1.0",dimensions:dims,assessed,total_dimensions:5,
+    overall:assessed===5?Math.round(total/assessed*10)/10:null,
+    status:assessed===5?"scored":assessed>0?"partial":"not_available",
+    caveat:"LLM-judged transcript review, not a buyer satisfaction measurement. Independent of buyer lead priority."};
+}
+function requestedViewingSignals(transcript){
+  // Factual conversational friction diagnostic. No generated sentiment or grades.
+  const turns=Array.isArray(transcript)?transcript:[];
+  const view=turns.find(t=>t?.role==="user"&&typeof t.message==="string"&&
+    (/(?:arrang\w*|book\w*|schedul\w*|organis\w*|how can we|can we|could we|want to|like to).{0,75}(?:viewing|visning|view this|view the|see this property|see this one)/i.test(t.message)||
+      /(?:i'd|i would|i|we)\s+(?:really\s+)?(?:like|want)\s+to\s+(?:see|view)\b/i.test(t.message))&&
+      !/\b(?:don't want|do not want|not interested|no viewing)\b/i.test(t.message));
+  if(!view||!Number.isFinite(view.time_in_call_secs))return null;
+  let optionalQuestions=0;
+  let lastTime=view.time_in_call_secs;
+  for(const t of turns){
+    if(t?.role!=="agent"||!Number.isFinite(t.time_in_call_secs)||t.time_in_call_secs<=view.time_in_call_secs)continue;
+    if(typeof t.message!=="string"||!t.message.trim())continue;
+    lastTime=Math.max(lastTime,t.time_in_call_secs);
+    const question=t.message.includes("?");
+    const logistics=/(?:when would|what (?:day|time)|which (?:day|time)|available for|viewing time|viewing date|appointment time|which date)/i.test(t.message);
+    if(question&&!logistics)optionalQuestions++;
+  }
+  return {viewing_requested_at_seconds:Math.round(view.time_in_call_secs),
+    agent_response_window_seconds:Math.round(lastTime-view.time_in_call_secs),
+    post_request_nonlogistics_questions:optionalQuestions,
+    flag_for_review:optionalQuestions>=3,
+    note:"Transcript-only indicator: conversational turns after a viewing request; not evidence of an actual appointment."};
+}
+
 const FIELDS=[
   "property_type_and_purpose","target_neighborhoods","buying_timeline","budget_range",
   "must_haves_and_nice_haves","property_type_preferences","hard_feature_requirements","property_dealbreakers",
@@ -186,8 +254,10 @@ export async function onRequestPost({request,env}){
       frustration:numeric(t.analysis?.user_frustration_score)}))
     .filter(t=>t.time_seconds!==null&&(t.sentiment!==null||t.frustration!==null))
     .slice(0,50);
+  const buyer_experience=buyerExperience(call);
+  const viewing_alignment=requestedViewingSignals(call.transcript);
   return json({status:"ready",conversation_id:call.conversation_id||id,fields,evaluations,
-    evaluation_details,sentiment,sentiment_turns,score_audit,
+    evaluation_details,sentiment,sentiment_turns,score_audit,buyer_experience,viewing_alignment,
     analysis_version:fields.lead_score_rubric_version||null,
     call_status:call.status,
     call_note:call.status==="failed"?"Call ended early — Leadcentral extracted confirmed buyer details before disconnect. Unanswered items remain flagged for your agent.":null,

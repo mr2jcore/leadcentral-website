@@ -38,7 +38,7 @@ export async function previewBriefProxy(request,endpoint){
     // production endpoint for server-to-server requests.
     const response=await fetch(PRODUCTION_HOST+"/api/"+endpoint,{
       method:"POST",headers:{"content-type":"application/json","accept":"application/json"},
-      body,redirect:"error",signal:AbortSignal.timeout(11000)
+      body,redirect:"manual",signal:AbortSignal.timeout(11000)
     });
     if(!/^application\/json\b/i.test(response.headers.get("content-type")||"")){
       return json({status:"unavailable",error:"The secure reporting service did not return JSON."},503);
@@ -50,7 +50,7 @@ export async function previewBriefProxy(request,endpoint){
       headers:{"content-type":"application/json; charset=utf-8",
         "cache-control":"private, no-store","x-content-type-options":"nosniff"}
     });
-  }catch(e){
-    return json({status:"unavailable",error:"Secure reporting service is not reachable from the preview.",diagnostic:String(e?.name||"error")+": "+String(e?.message||"").slice(0,140)},503);
+  }catch{
+    return json({status:"unavailable",error:"Secure reporting service is not reachable from the preview."},503);
   }
 }

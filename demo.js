@@ -470,7 +470,7 @@ function renderExecutiveMood(report) {
   const clock=t=>{const n=Math.max(0,Math.floor(t||0));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");};
   if(summary){summary.hidden=false;summary.textContent="Model-estimated overall sentiment "+
     signed(sentiment.overall_score)+", frustration "+signed(sentiment.frustration_score)+
-    " across "+(sentiment.scored_turns??valid.length)+" scored buyer turns. Not a satisfaction or sales probability.";}
+    " across "+scoredTurns+" scored buyer turns.";}
   $("agencyOverallSentiment").textContent=signed(sentiment.overall_score);
   $("agencyOverallFrustration").textContent=signed(sentiment.frustration_score);
   $("agencySentimentTurns").textContent=sentiment.scored_turns??valid.length;
@@ -700,8 +700,7 @@ function displayAgencyReport(report) {
   addFact("Property type",dd=>appendValue(dd,
     cleanDisplayString(f.property_type_preferences)||f.property_type_and_purpose));
   addFact("Must-haves & dealbreakers",dd=>{
-    const hard=cleanDisplayString(f.hard_feature_requirements) ||
-      (cleanDisplayString(f.must_haves_and_nice_haves) || "Not confirmed");
+    const hard=cleanDisplayString(f.hard_feature_requirements) || "Not confirmed";
     const deal=cleanDisplayString(f.property_dealbreakers)||"Not confirmed";
     const line1=element("div",null,"agency-fact-two-line");
     line1.append(element("small","Must-haves"),document.createTextNode(hard));

@@ -904,3 +904,20 @@
 
 /* On narrow screens the next-action handoff remains first, followed by priority. */
 @media(max-width:760px){.agency-closer-grid .agency-score-panel{order:0}}
+
+
+/* Repeatable saved Agency Brief design preview: no call or consent form. */
+body.brief-preview-mode .demo-launchpad,
+body.brief-preview-mode .demo-workspace-heading,
+body.brief-preview-mode .demo-workspace > .demo-status,
+body.brief-preview-mode .demo-workspace > .demo-property-stage,
+body.brief-preview-mode .demo-workspace > .demo-roleplay,
+body.brief-preview-mode .demo-workspace > .demo-voice-card {display:none!important}
+body.brief-preview-mode .demo-workspace{display:block!important;padding-top:22px;padding-bottom:38px}
+body.brief-preview-mode .agency-view{display:block;margin-top:0;animation:none}
+.agency-saved-preview-notice{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;background:#f2f6ff;border:1px solid #cddbf7;border-radius:12px;color:#213b65;padding:15px 20px;margin:0 0 21px}
+.agency-saved-preview-notice strong{font-size:.97rem;font-weight:770}
+.agency-saved-preview-notice p{flex:1 1 420px;font-size:.81rem;line-height:1.55;margin:0;color:#466180}
+.agency-preview-new-call{border-radius:8px;white-space:nowrap;font-size:.78rem;font-weight:720;padding:8px 11px;background:#fff;border:1px solid #b6c8ed;color:#2255b2;text-decoration:none}
+.agency-preview-new-call:hover{background:#e8effe}
+@media(max-width:600px){.agency-saved-preview-notice{padding:14px;align-items:flex-start}.agency-saved-preview-notice p{flex-basis:100%}}

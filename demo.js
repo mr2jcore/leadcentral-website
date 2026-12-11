@@ -488,8 +488,7 @@ function renderExecutiveMood(report) {
     el.append(row);
   }
   $("agencySentimentReview").textContent=peak&&peak.frustration>0?
-    "Review the interaction near "+clock(peak.time_seconds)+
-    " for possible friction. The score cannot establish the cause.":"";
+    "Possible friction near "+clock(peak.time_seconds)+".":"";
 }
 
 // Independent conversation-quality evaluation: does not modify lead priority.
@@ -668,8 +667,8 @@ function displayAgencyReport(report) {
     auditEl.hidden = !audit.checked;
     auditEl.textContent = audit.checked
       ? (audit.corrected
-          ? "Arithmetic corrected to " + audit.total + "/100. Supporting assumptions still need human review."
-          : "Score arithmetic checked against the supplied components. Assumptions still need human review.")
+          ? "Arithmetic adjusted to " + audit.total + "/100."
+          : "Score arithmetic matches its component values.")
       : "";
   } else {
     rubricDetails.hidden = true;
@@ -813,39 +812,31 @@ async function fetchAgencyReport() {
 }
 
 function agencyBriefToText(report) {
-  const f = report.fields || {};
-  const line = (key, label) => label + ": " + (formatFactValue(f[key]).text || "Not confirmed");
+  // Copy only the operational sales handoff. Detailed model QA stays in the
+  // expandable website drawer, not in agents' CRM or WhatsApp messages.
+  const f=report.fields||{};
+  const line=(key,label)=>label+": "+(formatFactValue(f[key]).text||"Not confirmed");
+  const extra=cleanDisplayString(f.open_questions_for_agent);
+  const omitExtra=!extra||/^(?:none(?:\s+(?:identified|stated|flagged|noted))?|no\s+(?:open\s+questions|outstanding\s+(?:questions|issues)|gaps?\s+(?:identified|flagged)|further\s+questions)|n\/?a|not\s+applicable|nothing\s+to\s+verify)\.?$/i.test(extra);
+  const score=Number.isInteger(f.lead_score)&&f.lead_score>=0&&f.lead_score<=100?
+    f.lead_score+"/100":"Unscored";
   return [
-    "LEADCENTRAL — EXECUTIVE BUYER BRIEF & SALES HANDOFF",
-    "Priority Score: " + (f.lead_score ?? "Unscored") + "/100 (" + (f.lead_quality_grade || "Pending") + ")",
-    line("buying_timeline", "Timeline"),
-    line("budget_range", "Budget / confirmation status"),
-    line("advertised_asking_price_evidence", "Clicked Listing Price"),
-    line("property_type_and_purpose", "What"),
-    line("target_neighborhoods", "Where"),
-    line("hard_feature_requirements", "Must-Haves"),
-    line("property_dealbreakers", "Dealbreakers"),
-    line("listing_interest_scope", "Scope"),
-    line("alternative_options_permission", "Alternatives Permission"),
-    line("open_questions_for_agent", "Verify on Callback"),
+    "LEADCENTRAL — BUYER SALES HANDOFF",
+    "NEXT BEST ACTION: "+(cleanDisplayString(f.agency_follow_up_recommendation)||"Review buyer details and follow up."),
     "",
-    "SALES HANDOFF BRIEF:",
-    cleanDisplayString(f.agency_handoff_brief) || "Not confirmed",
+    "Buyer priority: "+score,
+    line("budget_range","Budget / confirmation status"),
+    line("buying_timeline","Timeline"),
+    line("target_neighborhoods","Location"),
+    line("property_type_preferences","Property type"),
+    line("hard_feature_requirements","Must-haves"),
+    line("property_dealbreakers","Dealbreakers"),
+    line("listing_interest_scope","Listing scope"),
+    line("alternative_options_permission","Alternatives permission"),
+    line("advertised_asking_price_evidence","Advertised price"),
+    ...(omitExtra?[]:["Still to verify: "+extra]),
     "",
-    "RECOMMENDED NEXT ACTION:",
-    cleanDisplayString(f.agency_follow_up_recommendation) || "Review conversation before callback.",
-    "",
-    "AGENT QUALITY — BUYER EXPERIENCE (INTERNAL REVIEW, NOT A BUYER SCORE)",
-    report.buyer_experience?.status==="scored" ?
-      ("Buyer Experience: "+report.buyer_experience.overall.toFixed(1)+"/5 (model-judged)") :
-      "Buyer Experience: Not scored for this conversation",
-    ...Object.entries(EXPERIENCE_NAMES).map(([id,name])=>{
-      const x=report.buyer_experience?.dimensions?.[id];
-      return name+": "+(Number.isInteger(x?.score)&&x.score>=1&&x.score<=5 ? x.score+"/5":"Not scored")+
-        (typeof x?.rationale==="string"&&x.rationale.trim() ? " — "+cleanDisplayString(x.rationale).slice(0,250):"");
-    }),
-    "",
-    "Generated live via Leadcentral AI Buyer Qualification."
+    "HANDOFF NOTES: "+(cleanDisplayString(f.agency_handoff_brief)||"Not confirmed")
   ].join("\n");
 }
 

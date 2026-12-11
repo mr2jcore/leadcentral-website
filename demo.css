@@ -901,3 +901,6 @@
 @media(max-width:1030px){.agency-closer-grid{grid-template-columns:minmax(0,1fr) minmax(265px,.82fr);gap:12px}.agency-closer-grid .agency-handoff-head{flex-wrap:wrap}.agency-closer-grid .agency-handoff-head button{max-width:none}.agency-exec-block-buyer .agency-buyer-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.agency-view-heading h2{font-size:clamp(1.8rem,5vw,2.4rem)}.agency-closer-grid{grid-template-columns:1fr}.agency-closer-grid .agency-score-panel{order:-1}.agency-closer-grid .agency-handoff-head{flex-direction:row}.agency-closer-grid .agency-handoff-head button{flex-shrink:0}.agency-exec-block-buyer .agency-buyer-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:500px){.agency-view{padding:17px}.agency-closer-grid .agency-handoff-head{flex-direction:column}.agency-closer-grid .agency-handoff-head button{width:100%;max-width:none}.agency-exec-block-buyer .agency-buyer-facts{grid-template-columns:1fr}.agency-audit-drawer>summary{padding:14px 15px;font-size:.86rem}.agency-audit-body{padding:0 15px 12px}.agency-score-head .agency-score-dial{width:84px;height:84px}.agency-score-head .agency-score-dial strong{font-size:1.9rem}}
+
+/* On narrow screens the next-action handoff remains first, followed by priority. */
+@media(max-width:760px){.agency-closer-grid .agency-score-panel{order:0}}

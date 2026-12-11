@@ -152,7 +152,7 @@ function displayResult(data, listingUrl) {
   }
   const price = element("p", data.property?.askingPriceDisplay || "Asking price not listed", "property-price");
   price.append(element("span", data.property?.askingPriceDisplay
-    ? "Advertised asking price · Used by Sarah to check budget fit & upsell potential"
+    ? "Public asking price · verify current price"
     : "Check source listing for current asking price", "property-price-note"));
   prop.append(price);
 
@@ -547,11 +547,11 @@ function displayAgencyReport(report) {
 
   const grades = {
     "A_high_intent": "Priority A · High-Intent Buyer",
-    "B_medium_intent": "Priority B · Verified Active Search",
+    "B_medium_intent": "Priority B · Active Search Estimate",
     "C_low_intent_or_browsing": "Priority C · Early-Stage / Browsing",
     "unscored_needs_review": "Needs Human Review (Short Call)"
   };
-  setAgencyText("agencyLeadGrade", grades[f.lead_quality_grade] || (scored ? "Verified Buyer Priority" : "Needs Human Review"));
+  setAgencyText("agencyLeadGrade", grades[f.lead_quality_grade] || (scored ? "Estimated Buyer Priority" : "Needs Human Review"));
 
   // Replace raw algebra formula with clean executive bullets + collapsible rubric audit
   const parsedReason = splitFormulaAndSentences(f.lead_score_reason);
@@ -590,7 +590,7 @@ function displayAgencyReport(report) {
     rubricDetails.hidden = true;
   }
 
-  const statusLabels = { supported: "Verified Evidence", provisional: "Provisional Score", unscored: "Unscored" };
+  const statusLabels = { supported: "Supported by conversation", provisional: "Provisional Score", unscored: "Unscored" };
   setAgencyText("agencyLeadStatus", status ? ("Priority: " + (statusLabels[status] || status)) : "Priority status pending");
   setAgencyText("agencyLeadConfidence", f.lead_score_confidence ? ("Confidence: " + cleanDisplayString(f.lead_score_confidence)) : "Confidence: —");
   setAgencyText("agencyCompleteness", f.qualification_completeness ? ("Brief: " + cleanDisplayString(f.qualification_completeness)) : "Brief: partial");

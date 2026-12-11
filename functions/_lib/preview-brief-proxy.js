@@ -5,7 +5,7 @@
 import {json,originAllowed} from "./demo-auth.js";
 
 const PREVIEW_HOST=/^(?:[a-z0-9-]+\.)?leadcentral-website\.pages\.dev$/i;
-const PRODUCTION_HOST="https://leadcentral.com";
+const PRODUCTION_HOST="https://leadcentral-website.pages.dev";
 
 export async function previewBriefProxy(request,endpoint){
   const u=new URL(request.url);

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8faff">
-  <meta name="description" content="Test Leadcentral in 1 click using a Marbella sample property or paste your own agency listing URL. Role-play as the buyer with Sarah, then inspect the executive Agency Brief.">
+  <meta name="description" content="Explore a public sample listing or paste your agency URL. Role-play as the buyer with Sarah, then inspect the Agency Brief from your own conversation.">
   <link rel="canonical" href="https://leadcentral.com/demo">
-  <title>1-Click Live Buyer Experience | Leadcentral Demo</title>
+  <title>Live Buyer Experience | Leadcentral Demo</title>
   <link rel="stylesheet" href="/home.css?v=20261207-v2">
   <link rel="stylesheet" href="/demo.css?v=20261207-v2">
   <script defer src="/app.js?v=20261207-v2"></script>
@@ -45,39 +45,39 @@
       <div class="demo-launchpad-copy">
         <p class="eyebrow"><span class="eyebrow-line"></span> BROWSER SANDBOX · LIVE VOICE QUALIFICATION</p>
         <h1>Walk in as the buyer.<br><span>Leave with the Agency Brief.</span></h1>
-        <p class="demo-lede">Skip the forms. Launch an instant sample property in one click—or paste one of your agency’s own public listings—role-play a 90-second buyer call with Sarah, and see the exact intelligence brief your sales team receives.</p>
+        <p class="demo-lede">Choose a public example property or paste one of your own agency's listings. First recognize the property, then experience Sarah from the buyer's perspective and discover what she actually learned from your conversation.</p>
 
         <div class="demo-explainer-compact">
-          <div class="compact-step"><span>01</span><div><strong>Pick a sample or paste your URL</strong><p>Loads public property context so Sarah references the exact home.</p></div></div>
-          <div class="compact-step"><span>02</span><div><strong>Role-play as an interested buyer</strong><p>Test curveballs—mention a higher budget, timeline, or missing bedroom.</p></div></div>
-          <div class="compact-step compact-step-final"><span>03</span><div><strong>Inspect the executive Agency Brief</strong><p>See verified 0–100 priority, upsell detection, and Next Best Action.</p></div></div>
+          <div class="compact-step"><span>01</span><div><strong>Recognize the property first</strong><p>Review the original listing details and photographs retrieved from the public source. Missing details stay unverified.</p></div></div>
+          <div class="compact-step"><span>02</span><div><strong>Role-play as an interested buyer</strong><p>Speak naturally about what drew you to the listing, what matters to you, and whether you want other options.</p></div></div>
+          <div class="compact-step compact-step-final"><span>03</span><div><strong>Inspect the executive Agency Brief</strong><p>See buyer-stated details, an explainable priority estimate, unresolved questions and suggested next steps.</p></div></div>
         </div>
 
         <p class="demo-sandbox-badge">
           <span class="sandbox-dot" aria-hidden="true"></span>
-          <span><strong>Browser Sandbox Mode:</strong> Runs entirely in your browser audio (no phone number required). In live agency deployment, Sarah triggers automatically within 60 seconds of a portal or web enquiry and syncs directly to your CRM.</span>
+          <span><strong>Browser demonstration:</strong> Sarah speaks with you here in your browser (no outbound call). Rapid portal follow-up, WhatsApp and CRM integration are custom-scoped for each agency; they are not automatic features of this demo.</span>
         </p>
       </div>
 
       <div class="panel demo-panel" id="demoSetupCard">
-        <p class="demo-number">01 / TRY THE DEMO INSTANTLY</p>
-        <h2>Ready to test Sarah?</h2>
-        <p class="demo-helper">Launch a pre-loaded Costa del Sol scenario immediately, or test with a supported public listing URL.</p>
+        <p class="demo-number">01 / SET UP YOUR BUYER EXPERIENCE</p>
+        <h2>Choose a listing to experience.</h2>
+        <p class="demo-helper">Choose an illustrative sample listing sourced from a real public advertisement, or paste your own. Details are retrieved from the public listing rather than invented.</p>
 
         <div class="sample-picker" aria-label="Instant sample listings">
-          <span class="sample-picker-label">Try Instant Sample Listing:</span>
+          <span class="sample-picker-label">Illustrative Sample Listings · public sources</span>
           <div class="sample-pill-row">
             <button type="button" class="sample-pill is-active" data-preset="marbella-flat">
-              <strong>€279k Marbella Apartment</strong>
-              <small>La Reserva de Marbella · 2 Bed</small>
+              <strong>Marbella apartment · sample</strong>
+              <small>Public listing · details retrieved from source</small>
             </button>
             <button type="button" class="sample-pill" data-preset="costa-villa">
-              <strong>€890k Costa del Sol Villa</strong>
-              <small>Fuengirola / Mijas · 4 Bed Pool</small>
+              <strong>Benahavís villa · sample</strong>
+              <small>Public listing · details retrieved from source</small>
             </button>
             <button type="button" class="sample-pill sample-pill-custom" data-preset="custom">
-              <strong>Paste your own listing URL</strong>
-              <small>YourViva / Marbella &amp; Co / public URL</small>
+              <strong>Use your own agency listing</strong>
+              <small>Public property URL from your agency</small>
             </button>
           </div>
         </div>
@@ -86,38 +86,35 @@
           <div class="demo-fields">
             <div class="demo-field-row">
               <label for="demoName">First name (for Sarah’s greeting)
-                <input id="demoName" name="name" autocomplete="given-name" maxlength="120" required value="Alex" placeholder="Alex">
+                <input id="demoName" name="name" autocomplete="given-name" maxlength="120" required placeholder="Alex">
               </label>
               <div class="lang-picker-group">
-                <span class="lang-label">Preferred language</span>
+                <span class="lang-label">Demo language · English or Swedish</span>
                 <div class="lang-pills" role="radiogroup" aria-label="Preferred call language">
                   <button type="button" class="lang-pill is-active" data-lang="English" aria-pressed="true">EN</button>
-                  <button type="button" class="lang-pill" data-lang="Spanish" aria-pressed="false">ES</button>
                   <button type="button" class="lang-pill" data-lang="Swedish" aria-pressed="false">SV</button>
-                  <button type="button" class="lang-pill" data-lang="German" aria-pressed="false">DE</button>
-                  <button type="button" class="lang-pill" data-lang="French" aria-pressed="false">FR</button>
                 </div>
               </div>
             </div>
 
             <div id="customUrlWrap" class="custom-url-wrap" hidden>
               <label for="demoListing">Property listing URL
-                <input id="demoListing" name="listing" type="url" inputmode="url" maxlength="2000" required value="https://www.yourviva.com/property-for-sale/middle-floor-apartment-for-sale-in-reserva-de-marbella-r4889485" placeholder="https://your-agency.com/property/...">
+                <input id="demoListing" name="listing" type="url" inputmode="url" maxlength="2000" required placeholder="https://your-agency.com/property/...">
               </label>
             </div>
           </div>
 
           <label class="demo-consent" for="demoConsent">
-            <input type="checkbox" id="demoConsent" required checked>
-            <span>I agree to run this interactive AI voice demonstration. My first name and public listing context are processed via Leadcentral’s enterprise voice infrastructure solely for this session. Microphone activates only when I click Begin.</span>
+            <input type="checkbox" id="demoConsent" required>
+            <span>I agree to this AI voice demonstration. My first name and public listing information will be shared with ElevenLabs for the conversation and its post-call analysis. My microphone activates only after I begin the voice call.</span>
           </label>
 
           <button id="prepareBtn" class="primary demo-submit" type="submit">
-            <span>Load property &amp; open voice call</span>
+            <span>Review property &amp; continue</span>
             <span aria-hidden="true">→</span>
           </button>
 
-          <p class="demo-privacy">Browser audio only · No email or phone number collected · Session-isolated post-call brief (nothing is written to an external CRM).</p>
+          <p class="demo-privacy">Browser audio only · No email or phone number collected · Your demo report uses a session-specific proof and is not sent to an agency CRM. Use role-play details, not sensitive personal information.</p>
         </form>
       </div>
     </div>
@@ -127,41 +124,18 @@
     <div class="demo-workspace-heading">
       <div>
         <p class="eyebrow"><span class="eyebrow-line"></span> STEP 02 · THE BUYER’S PERSPECTIVE</p>
-        <h2>You just enquired on this property.</h2>
-        <p>Review the listing card below, then click <strong>Begin buyer conversation</strong> to hear Sarah’s 60-second follow-up.</p>
+        <h2>This is the property you enquired about.</h2>
+        <p>You have expressed interest in this listing. Recognize the home, then experience Sarah's follow-up as a potential buyer.</p>
       </div>
       <a href="#demoSetupCard" class="outline" id="editListing">Switch property</a>
     </div>
 
     <p id="demoStatus" class="demo-status" role="status" aria-live="polite"></p>
 
-    <section class="panel demo-voice-card" aria-labelledby="voiceTitle">
-      <div class="demo-voice-copy">
-        <p class="demo-number">LIVE VOICE SANDBOX · ROLE-PLAY AS THE BUYER</p>
-        <h3 id="voiceTitle">Sarah is ready to follow up on your enquiry.</h3>
-        <p id="voiceIntro">Forget you run an agency for the next 90 seconds—play an interested buyer. Try telling Sarah you actually have a <strong>higher budget (e.g. €600k)</strong>, need walking distance to the beach, or are open to alternative homes.</p>
-        <div class="demo-roleplay-tips demo-roleplay-inline">
-          <span><span aria-hidden="true">✓</span> Answer naturally</span>
-          <span><span aria-hidden="true">✓</span> Test budget upsell</span>
-          <span><span aria-hidden="true">✓</span> End anytime to generate brief</span>
-        </div>
-      </div>
-      <div class="demo-voice-launch">
-        <div class="demo-voice-orb" aria-hidden="true"><div></div></div>
-        <button type="button" class="primary demo-start-voice" id="startSarah" disabled>Begin buyer conversation</button>
-        <p id="widgetDiagnostic" class="demo-widget-diagnostic" role="status" aria-live="polite">Preparing browser voice controls…</p>
-      </div>
-      <details class="demo-brief-details">
-        <summary>Inspect property context briefing passed to Sarah</summary>
-        <pre id="briefingText"></pre>
-        <button type="button" class="outline" id="copyBriefing">Copy context notes</button>
-      </details>
-    </section>
-
     <article class="panel demo-property-stage" aria-label="Your original property enquiry">
       <div class="demo-property-stage-heading">
-        <span class="demo-number">ADVERTISED LISTING CONTEXT</span>
-        <span class="demo-property-caption">Scenario listing · Used to ground Sarah’s opening</span>
+        <span class="demo-number">THE PROPERTY YOU ENQUIRED ABOUT</span>
+        <span class="demo-property-caption">Public listing preview · original source linked below</span>
       </div>
       <div class="demo-listing-layout">
         <div class="demo-gallery-column">
@@ -179,12 +153,41 @@
       </details>
     </article>
 
+    <section class="demo-roleplay" aria-labelledby="roleplayTitle">
+      <p class="demo-number">YOUR ROLE · THE BUYER</p>
+      <h2 id="roleplayTitle">You liked this home. You made an enquiry.</h2>
+      <p>Now imagine Sarah following up while your interest is fresh. For this conversation, you're the buyer: tell her what caught your attention, what matters to you and what might change your mind. The call takes place in your browser.</p>
+    </section>
+
+    <section class="panel demo-voice-card" aria-labelledby="voiceTitle">
+      <div class="demo-voice-copy">
+        <p class="demo-number">LIVE VOICE SANDBOX · ROLE-PLAY AS THE BUYER</p>
+        <h3 id="voiceTitle">Sarah is ready to follow up on your enquiry.</h3>
+        <p id="voiceIntro">For the next few minutes, play an interested buyer rather than an agency owner evaluating an assistant. Tell Sarah what you liked and what you need, and ask questions naturally.</p>
+        <div class="demo-roleplay-tips demo-roleplay-inline">
+          <span><span aria-hidden="true">✓</span> Answer naturally</span>
+          <span><span aria-hidden="true">✓</span> Explore your own priorities</span>
+          <span><span aria-hidden="true">✓</span> End anytime to generate brief</span>
+        </div>
+      </div>
+      <div class="demo-voice-launch">
+        <div class="demo-voice-orb" aria-hidden="true"><div></div></div>
+        <button type="button" class="primary demo-start-voice" id="startSarah" disabled>Begin buyer conversation</button>
+        <p id="widgetDiagnostic" class="demo-widget-diagnostic" role="status" aria-live="polite">Preparing browser voice controls…</p>
+      </div>
+      <details class="demo-brief-details">
+        <summary>Inspect property context briefing passed to Sarah</summary>
+        <pre id="briefingText"></pre>
+        <button type="button" class="outline" id="copyBriefing">Copy context notes</button>
+      </details>
+    </section>
+
     <section class="agency-view" id="agencyView" hidden aria-labelledby="agencyViewTitle">
       <div class="agency-view-heading">
         <div>
           <p class="demo-number">STEP 03 · EXECUTIVE AGENCY BRIEF · POST-CALL HANDOFF</p>
           <h2 id="agencyViewTitle">Back at your agency. Here’s what Sarah uncovered.</h2>
-          <p>Everything your human closer needs before picking up the phone—verified buyer criteria, upsell fit, and honest unconfirmed gaps.</p>
+          <p>See what Sarah captured from this call, what remains unconfirmed and what your agency's human salesperson might do next.</p>
         </div>
         <span class="agency-view-marker">BUILT LIVE FROM YOUR CALL</span>
       </div>
@@ -220,7 +223,7 @@
           <div class="agency-score-context">
             <div class="agency-score-toprow">
               <div>
-                <p class="demo-number">VERIFIED BUYER PRIORITY</p>
+                <p class="demo-number">BUYER PRIORITY · NOT A SALE PROBABILITY</p>
                 <h3 id="agencyLeadGrade">Buyer priority</h3>
               </div>
               <div class="agency-mood-pill" id="agencySentiment" hidden>
@@ -239,7 +242,7 @@
             </div>
 
             <details id="agencyRubricDetails" class="agency-rubric-accordion" hidden>
-              <summary>View verified rubric score calculation &amp; interaction metrics</summary>
+              <summary>View priority rubric and arithmetic review</summary>
               <div class="agency-rubric-inner">
                 <p id="agencyRawFormula" class="agency-raw-formula"></p>
                 <p id="agencyScoreAudit" class="agency-score-audit" hidden></p>
@@ -249,9 +252,26 @@
           </div>
         </div>
 
+        <details id="agencySentimentDetails" class="agency-sentiment-details" hidden>
+          <summary>Conversation quality &amp; sentiment breakdown</summary>
+          <div class="agency-sentiment-detail-body">
+            <p class="demo-number">ELEVENLABS SENTIMENT · MODEL-ESTIMATED</p>
+            <div class="agency-sentiment-metrics">
+              <div><span>Overall sentiment</span><strong id="agencyOverallSentiment">—</strong></div>
+              <div><span>Overall frustration</span><strong id="agencyOverallFrustration">—</strong></div>
+              <div><span>Highest frustration turn</span><strong id="agencyPeakFrustration">—</strong></div>
+              <div><span>Scored buyer turns</span><strong id="agencySentimentTurns">—</strong></div>
+            </div>
+            <p>Buyer sentiment by conversation turn</p>
+            <div id="agencySentimentTrajectory" class="agency-sentiment-trajectory" role="list" aria-label="Sentiment and frustration for each scored buyer turn"></div>
+            <p id="agencySentimentReview" class="agency-sentiment-review"></p>
+            <p class="agency-sentiment-disclaimer">ElevenLabs sentiment scores are model estimates, not satisfaction or purchase probabilities. They can misread tone, accents, disagreement or impatience. Review the conversation before drawing conclusions; never use these scores to alter buyer priority.</p>
+          </div>
+        </details>
+
         <div class="agency-buyer-heading">
           <div><p class="demo-number">THE BUYER PROFILE</p><h3>What Sarah established</h3></div>
-          <p>Confirmed details and honest gaps—zero assumptions.</p>
+          <p>Buyer-stated details with open questions clearly marked.</p>
         </div>
         <dl class="agency-buyer-facts" id="agencyBuyerFacts"></dl>
 
@@ -282,7 +302,7 @@
         <div class="agency-handoff-card">
           <div class="agency-handoff-head">
             <div><p class="demo-number">THE HUMAN AGENT'S HANDOFF</p><h3>Ready for your closer’s callback.</h3></div>
-            <button type="button" class="outline" id="copyAgencyBrief">Copy CRM / WhatsApp brief</button>
+            <button type="button" class="outline" id="copyAgencyBrief">Copy buyer brief</button>
           </div>
           <p id="agencyHandoffBrief"></p>
           <div class="agency-next-action"><span>RECOMMENDED NEXT ACTION</span><p id="agencyNextAction"></p></div>
@@ -291,8 +311,8 @@
         <div class="agency-closing-cta">
           <div class="agency-closing-copy">
             <span class="closing-eyebrow">DEPLOY SARAH ACROSS YOUR LISTINGS</span>
-            <h3>Want briefs like this landing in your team’s WhatsApp &amp; CRM on every portal enquiry?</h3>
-            <p>Stop losing evening and weekend buyers while your agents are in viewings. One rescued €500k buyer covers two years of Leadcentral.</p>
+            <h3>Want your sales team to receive useful buyer briefs from their enquiries?</h3>
+            <p>Experience the demo now. We'll scope any portal triggers, WhatsApp delivery and CRM integration with your agency. Outcomes and return on investment depend on the deployment and actual sales.</p>
           </div>
           <div class="agency-closing-buttons">
             <a href="#booking" class="btn btn-closing-primary booking">Book 15-Min Agency Setup Call →</a>
@@ -301,15 +321,15 @@
         </div>
 
         <div class="agency-quality">
-          <div><p class="demo-number">BRAND-SAFETY &amp; CONVERSATION GUARDRAILS</p><p id="agencyQualityChecks"></p></div>
+          <div><p class="demo-number">CONVERSATION QUALITY &amp; REVIEW CHECKS</p><p id="agencyQualityChecks"></p></div>
           <p id="agencyAnalysisVersion"></p>
         </div>
         <details id="agencyQualityDetails" class="agency-evaluations" hidden>
           <summary>View each guardrail evaluation and explanation</summary>
           <div id="agencyEvaluationList" class="agency-evaluation-list"></div>
-          <p>Guardrail checks verify Sarah adhered to zero-hallucination and buyer-qualification standards.</p>
+          <p>Automated checks assess selected conversational and qualification behaviors. They do not prove the conversation was error-free; human review is still needed.</p>
         </details>
-        <p class="agency-view-disclaimer">Prepared live from your demonstration call. Priorities and property-fit assessments support human sales review. Sandbox mode does not write records to external agency CRMs.</p>
+        <p class="agency-view-disclaimer">Based on your actual demo conversation. Scores, sentiment and property fit are estimates requiring human review. The browser demo does not push data to agency CRMs.</p>
       </div>
     </section>
   </section>

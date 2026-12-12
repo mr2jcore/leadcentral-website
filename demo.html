@@ -1,98 +1,40 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8faff">
-  <meta name="description" content="Explore a public sample listing or paste your agency URL. Role-play as the buyer with Sarah, then inspect the Agency Brief from your own conversation.">
-  <link rel="canonical" href="https://leadcentral.com/demo">
-  <title>Live Buyer Experience | Leadcentral Demo</title>
-  <link rel="stylesheet" href="/home.css?v=20261207-v2">
-  <link rel="stylesheet" href="/demo.css?v=20261212-handoff5">
-  <script defer src="/app.js?v=20261207-v2"></script>
-  <script defer src="/demo.js?v=20261212-handoff5"></script>
-</head>
-<body>
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href="/" aria-label="Leadcentral home"><span class="brand-mark" aria-hidden="true"><span></span></span><span>Leadcentral</span></a>
-    <nav class="desktop-nav" aria-label="Main navigation">
-      <a href="/#how-it-works">How it works</a>
-      <a href="/#operations">Operations &amp; safety</a>
-      <a href="/#buyer-intelligence">Buyer intelligence</a>
-      <a href="/#for-agencies">Agency ROI</a>
-      <a href="/demo" aria-current="page">Live demo</a>
-    </nav>
-    <a class="btn btn-secondary header-cta" href="/">Back to website</a>
-    <details class="mobile-menu">
-      <summary aria-label="Open menu"><span></span><span></span><span></span></summary>
-      <nav aria-label="Mobile navigation">
-        <a href="/#how-it-works">How it works</a>
-        <a href="/#operations">Operations &amp; safety</a>
-        <a href="/#buyer-intelligence">Buyer intelligence</a>
-        <a href="/#for-agencies">Agency ROI</a>
-        <a href="/demo" aria-current="page">Live demo</a>
-        <a href="/">Back to website</a>
-      </nav>
-    </details>
-  </div>
-</header>
-
-<main id="main" class="demo-page">
-  <section class="demo-launchpad">
-    <div class="wrap demo-launchpad-grid">
-      <div class="demo-launchpad-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> BROWSER SANDBOX · LIVE VOICE QUALIFICATION</p>
-        <h1>Walk in as the buyer.<br><span>Leave with the Agency Brief.</span></h1>
-        <p class="demo-lede">Choose a public example property or paste one of your own agency's listings. First recognize the property, then experience Sarah from the buyer's perspective and discover what she actually learned from your conversation.</p>
-
-        <div class="demo-explainer-compact">
-          <div class="compact-step"><span>01</span><div><strong>Recognize the property first</strong><p>Review the original listing details and photographs retrieved from the public source. Missing details stay unverified.</p></div></div>
-          <div class="compact-step"><span>02</span><div><strong>Role-play as an interested buyer</strong><p>Speak naturally about what drew you to the listing, what matters to you, and whether you want other options.</p></div></div>
-          <div class="compact-step compact-step-final"><span>03</span><div><strong>Inspect the executive Agency Brief</strong><p>See buyer-stated details, an explainable priority estimate, unresolved questions and suggested next steps.</p></div></div>
-        </div>
-
-        <p class="demo-sandbox-badge">
-          <span class="sandbox-dot" aria-hidden="true"></span>
-          <span><strong>Browser demonstration:</strong> Sarah speaks with you here in your browser (no outbound call). Rapid portal follow-up, WhatsApp and CRM integration are custom-scoped for each agency; they are not automatic features of this demo.</span>
-        </p>
-      </div>
-
-      <div class="panel demo-panel" id="demoSetupCard">
-        <p class="demo-number">01 / SET UP YOUR BUYER EXPERIENCE</p>
-        <h2>Choose a listing to experience.</h2>
-        <p class="demo-helper">Choose an illustrative sample listing sourced from a real public advertisement, or paste your own. Details are retrieved from the public listing rather than invented.</p>
-
-        <div class="sample-picker" aria-label="Illustrative sample listings from public sources">
-          <span class="sample-picker-label">Illustrative Sample Listings · public sources</span>
-          <div class="sample-pill-row">
-            <button type="button" class="sample-pill is-active" data-preset="marbella-flat">
-              <strong>Marbella apartment · sample</strong>
-              <small>Public listing · details retrieved from source</small>
-            </button>
-            <button type="button" class="sample-pill" data-preset="costa-villa">
-              <strong>Benahavís villa · sample</strong>
-              <small>Public listing · details retrieved from source</small>
-            </button>
-            <button type="button" class="sample-pill sample-pill-custom" data-preset="custom">
-              <strong>Use your own agency listing</strong>
-              <small>Public property URL from your agency</small>
-            </button>
-          </div>
-        </div>
-
-        <form id="demoForm" novalidate>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try Sarah | Leadcentral</title><meta name="description" content="Try a buyer conversation with Sarah on a public property listing and review the Agency Brief.">
+<link rel="canonical" href="https://leadcentral.com/demo">
+<meta property="og:title" content="Try Sarah | Leadcentral"><meta property="og:description" content="Try a buyer conversation with Sarah on a public property listing and review the Agency Brief.">
+<meta property="og:image" content="https://leadcentral.com/assets/coast.webp">
+<link rel="icon" href="/assets/leadcentral.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/Fraunces_400Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/home.css?v=director1">
+<script defer src="/app.js?v=director1"></script>
+<link rel="stylesheet" href="/demo.css?v=director1"><script defer src="/demo.js?v=director1"></script>
+</head><body><a href="#main" class="skip-link">Skip to content</a>
+<header><div class="wrap bar"><a class="brand" href="/" aria-label="Leadcentral home"><img src="/assets/leadcentral-logo.svg" alt="Leadcentral" width="1771" height="360"></a><nav aria-label="Main"><a href="/#how-it-works">How it works</a><a href="/#agency-brief">Agency Brief</a><a href="/#pricing">Pricing</a><a href="/demo">Live demo</a></nav><a class="btn booking " href="https://calendar.app.google/msDBRuYrUSC39cRg6" target="_blank" rel="noopener noreferrer">Book 15 minutes<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<details class="menu"><summary aria-label="Menu"><i></i><i></i></summary><nav aria-label="Mobile"><a href="/#how-it-works">How it works</a><a href="/#agency-brief">Agency Brief</a><a href="/#pricing">Pricing</a><a href="/demo">Live demo</a><a class="btn booking " href="https://calendar.app.google/msDBRuYrUSC39cRg6" target="_blank" rel="noopener noreferrer">Book 15 minutes<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></details></div></header>
+<main id="main">
+<section class="setup wrap" id="demoSetupCard">
+ <div class="intro">
+  <p class="eyebrow">Live browser demo</p>
+  <h1>You’re the buyer.<strong>Meet Sarah.</strong></h1>
+  <p class="lede">Choose a home and speak to our AI assistant. End the call to see exactly what your agent would receive.</p>
+  <aside class="test"><b><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-10v6"/></svg> Your private challenge</b><p id="challengeText">Tell Sarah one thing that would rule this home out. Does she pick up on it?</p><button id="challengeBtn" type="button">Try another challenge ↻</button></aside>
+ </div>
+ <div class="panel choose">
+  <h2>Choose a property</h2><p class="hint">Use a public sample or paste your own listing.</p>
+  <div class="sample-picker" role="group" aria-label="Choose a listing"><button type="button" class="sample-pill" data-preset="marbella-flat"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3h10v18m0-12h5v12M2 21h20M9 7h2M9 11h2m-2 4h2"/></svg><strong>Marbella apartment</strong><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5 11-11"/></svg></button><button type="button" class="sample-pill" data-preset="costa-villa"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7"/></svg><strong>Benahavís villa</strong><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5 11-11"/></svg></button><button type="button" class="sample-pill" data-preset="custom"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 6 0l4-4a4.25 4.25 0 0 0-6-6l-2 2m2 4a4 4 0 0 0-6 0l-4 4a4.25 4.25 0 0 0 6 6l2-2"/></svg><strong>Your own listing</strong><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5 11-11"/></svg></button></div>
+  <form id="demoForm" novalidate>
           <div class="demo-fields">
             <div class="demo-field-row">
-              <label for="demoName">First name (for Sarah’s greeting)
+              <label for="demoName">First name for the call
                 <input id="demoName" name="name" autocomplete="given-name" maxlength="120" required placeholder="Alex">
               </label>
               <div class="lang-picker-group">
-                <span class="lang-label">Demo language · English or Swedish</span>
-                <div class="lang-pills" role="radiogroup" aria-label="Preferred call language">
-                  <button type="button" class="lang-pill is-active" data-lang="English" aria-pressed="true">EN</button>
-                  <button type="button" class="lang-pill" data-lang="Swedish" aria-pressed="false">SV</button>
+                <span class="lang-label">Call language</span>
+                <div class="lang-pills" role="group" aria-label="Preferred call language">
+                  <button type="button" class="lang-pill is-active" data-lang="English" aria-pressed="true">English</button>
+                  <button type="button" class="lang-pill" data-lang="Swedish" aria-pressed="false">Swedish</button>
                 </div>
               </div>
             </div>
@@ -106,7 +48,7 @@
 
           <label class="demo-consent" for="demoConsent">
             <input type="checkbox" id="demoConsent" required>
-            <span>I agree to this AI voice demonstration. My first name and public listing information will be shared with ElevenLabs for the conversation and its post-call analysis. My microphone activates only after I begin the voice call.</span>
+            <span>I agree to share my first name, listing and call audio with ElevenLabs for this AI demo and post-call analysis. My microphone starts only when I begin the call.</span>
           </label>
 
           <button id="prepareBtn" class="primary demo-submit" type="submit">
@@ -114,27 +56,18 @@
             <span aria-hidden="true">→</span>
           </button>
 
-          <p class="demo-privacy">Browser audio only · No email or phone number collected · Your demo report uses a session-specific proof and is not sent to an agency CRM. Use role-play details, not sensitive personal information.</p>
+          <p class="demo-privacy">Use fictional buyer details. No phone number or email required. Nothing is sent to an agency CRM.</p>
         </form>
-      </div>
-    </div>
-  </section>
-
-  <section class="demo-workspace wrap" id="demoOutput" hidden>
-    <div class="demo-workspace-heading">
-      <div>
-        <p class="eyebrow"><span class="eyebrow-line"></span> STEP 02 · THE BUYER’S PERSPECTIVE</p>
-        <h2>This is the property you enquired about.</h2>
-        <p>You have expressed interest in this listing. Recognize the home, then experience Sarah's follow-up as a potential buyer.</p>
-      </div>
-      <a href="#demoSetupCard" class="outline" id="editListing">Switch property</a>
-    </div>
-
-    <p id="demoStatus" class="demo-status" role="status" aria-live="polite"></p>
-
-    <article class="panel demo-property-stage" aria-label="Your original property enquiry">
+ </div>
+</section>
+<section class="demo-workspace wrap" id="demoOutput" hidden>
+ <div class="call-area">
+ <div class="workspace-title"><div><p class="eyebrow">Buyer role-play</p><h2>Your property enquiry</h2></div>
+ <a href="#demoSetupCard" class="outline" id="editListing">Switch property</a></div>
+ <p id="demoStatus" class="demo-status" role="status" aria-live="polite"></p>
+ <div class="stage"><article class="panel demo-property-stage" aria-label="Your original property enquiry">
       <div class="demo-property-stage-heading">
-        <span class="demo-number">THE PROPERTY YOU ENQUIRED ABOUT</span>
+        <span class="demo-number">Listing details</span>
         <span class="demo-property-caption">Public listing preview · original source linked below</span>
       </div>
       <div class="demo-listing-layout">
@@ -148,57 +81,28 @@
         </div>
       </div>
       <details class="demo-context">
-        <summary>View agency &amp; local market research metadata</summary>
+        <summary>About the listing source</summary>
         <div class="demo-context-grid"><div id="agencyInfo"></div><div id="marketInfo"></div></div>
       </details>
     </article>
 
-    <section class="demo-roleplay" aria-labelledby="roleplayTitle">
-      <p class="demo-number">YOUR ROLE · THE BUYER</p>
-      <h2 id="roleplayTitle">You liked this home. You made an enquiry.</h2>
-      <p>Now imagine Sarah following up while your interest is fresh. For this conversation, you're the buyer: tell her what caught your attention, what matters to you and what might change your mind. The call takes place in your browser.</p>
-    </section>
-
-    <section class="panel demo-voice-card" aria-labelledby="voiceTitle">
-      <div class="demo-voice-copy">
-        <p class="demo-number">LIVE VOICE SANDBOX · ROLE-PLAY AS THE BUYER</p>
-        <h3 id="voiceTitle">Sarah is ready to follow up on your enquiry.</h3>
-        <p id="voiceIntro">For the next few minutes, play an interested buyer rather than an agency owner evaluating an assistant. Tell Sarah what you liked and what you need, and ask questions naturally.</p>
-        <div class="demo-roleplay-tips demo-roleplay-inline">
-          <span><span aria-hidden="true">✓</span> Answer naturally</span>
-          <span><span aria-hidden="true">✓</span> Explore your own priorities</span>
-          <span><span aria-hidden="true">✓</span> End anytime to generate brief</span>
-        </div>
-      </div>
-      <div class="demo-voice-launch">
-        <div class="demo-voice-orb" aria-hidden="true"><div></div></div>
-        <button type="button" class="primary demo-start-voice" id="startSarah" disabled>Begin buyer conversation</button>
-        <p id="widgetDiagnostic" class="demo-widget-diagnostic" role="status" aria-live="polite">Preparing browser voice controls…</p>
-      </div>
-      <details class="demo-brief-details">
-        <summary>Inspect property context briefing passed to Sarah</summary>
-        <pre id="briefingText"></pre>
-        <button type="button" class="outline" id="copyBriefing">Copy context notes</button>
-      </details>
-    </section>
-
-    <section class="agency-view" id="agencyView" hidden aria-labelledby="agencyViewTitle">
-      <div class="agency-view-topbar">
-        <div class="agency-view-heading">
-          <div>
-            <p class="demo-number">STEP 03 · EXECUTIVE AGENCY BRIEF · POST-CALL HANDOFF</p>
-            <h2 id="agencyViewTitle">Back at your agency. Here’s what Sarah uncovered.</h2>
-            <p>Actionable buyer brief, verified scope, and honest open questions—ready before your closer picks up the phone.</p>
-          </div>
-          <span class="agency-view-marker">BUILT LIVE FROM YOUR CALL</span>
-        </div>
-      </div>
-
-      <div class="agency-analysis-state" id="analysisPending" role="status" aria-live="polite">
+    
+ <section class="panel voice-card" aria-labelledby="voiceTitle">
+ <div class="voice-badge"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-10v6"/></svg></div>
+ <h3 id="voiceTitle">Talk to Sarah</h3>
+ <p id="voiceIntro"></p>
+ <button type="button" class="primary" id="startSarah" disabled>Begin buyer conversation</button>
+ <p id="widgetDiagnostic" role="status" aria-live="polite">Preparing browser voice controls…</p>
+ <a href="/#agency-brief" target="_blank" rel="noopener" class="textlink">See a sample brief <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+ <details class="demo-brief-details"><summary>What Sarah knows before the call</summary><pre id="briefingText"></pre><button type="button" class="outline" id="copyBriefing">Copy context notes</button></details>
+ </section></div></div>
+ <section class="agency-view" id="agencyView" hidden aria-labelledby="agencyViewTitle">
+  <div class="brief-title"><div><p class="eyebrow agency-view-marker">From your live call</p><h2 id="agencyViewTitle">Agency Brief</h2></div></div>
+  <div class="agency-analysis-state" id="analysisPending" role="status" aria-live="polite">
         <span class="agency-loader" aria-hidden="true"></span>
         <div>
-          <strong id="analysisPendingTitle">Sarah is compiling your executive Agency Brief…</strong>
-          <p id="analysisPendingText">Verifying buyer requirements, scoring rubric components, and next best action.</p>
+          <strong id="analysisPendingTitle">Preparing your Agency Brief…</strong>
+          <p id="analysisPendingText">Checking the details of your conversation.</p>
         </div>
       </div>
 
@@ -213,58 +117,23 @@
       <div id="analysisReady" hidden>
         <p id="agencyCallNote" class="agency-call-note" hidden role="note"></p>
 
-        <!-- TOP DEAL COMPARISON BAR: Enquired Ad vs. Buyer Reality -->
-        <div class="agency-deal-strip" id="agencyDealStrip" aria-label="Enquired property versus buyer budget">
-          <div class="deal-strip-listing">
-            <div class="deal-strip-thumb" id="agencyListingThumb" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-5.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>
-            </div>
-            <div class="deal-strip-meta">
-              <span class="deal-strip-kicker">ENQUIRED LISTING</span>
-              <strong id="agencyDealAdPrice">Original listing</strong>
-              <small id="agencyDealAdNote">Public listing context</small>
-            </div>
-          </div>
-
-          <div class="deal-strip-arrow" aria-hidden="true">→</div>
-
-          <div class="deal-strip-budget">
-            <span class="deal-strip-kicker">STATED BUYER BUDGET</span>
-            <strong id="agencyDealBudgetPrimary">Not confirmed</strong>
-            <div id="agencyDealBudgetTags" class="deal-strip-tags"></div>
-          </div>
-
-          <div id="agencyUpsideBanner" class="agency-upside-banner" hidden>
-            <span class="agency-upside-icon" aria-hidden="true">✓</span>
-            <div id="agencyUpsideText"></div>
-          </div>
-        </div>
-
-        <!-- BLOCK 1: 5-Second Closer Action & Priority Split -->
-        <section class="agency-exec-block agency-exec-block-closer" aria-label="Closer overview">
-          <div class="agency-closer-grid">
-            <article class="agency-handoff-card">
-              <div class="agency-handoff-head">
-                <div>
-                  <p class="demo-number">CLOSER ACTION PLAN</p>
-                  <h3>Ready for your closer's callback.</h3>
-                </div>
-                <div class="agency-handoff-controls">
-                  <div class="handoff-view-tabs" role="tablist" aria-label="Handoff format">
-                    <button type="button" class="handoff-tab is-active" id="tabExecBrief" role="tab" aria-selected="true">Executive View</button>
-                    <button type="button" class="handoff-tab" id="tabWhatsAppPreview" role="tab" aria-selected="false">WhatsApp Alert</button>
+        
+  <div class="agency-handoff-controls">
+                  <div class="handoff-view-tabs" role="group" aria-label="Handoff format">
+                    <button type="button" class="handoff-tab is-active" id="tabExecBrief" aria-pressed="true">Executive View</button>
+                    <button type="button" class="handoff-tab" id="tabWhatsAppPreview" aria-pressed="false">WhatsApp Alert</button>
                   </div>
                   <button type="button" class="outline" id="copyAgencyBrief">Copy CRM brief</button>
                 </div>
-              </div>
-
-              <div id="execBriefPane" class="handoff-pane">
+              
+  <section class="priority">
+    <div><h3><span>01</span> Buyer Priority</h3><div id="execBriefPane" class="handoff-pane">
                 <div class="agency-next-action">
-                  <span>RECOMMENDED NEXT ACTION</span>
+                  <span>Recommended next step</span>
                   <p id="agencyNextAction"></p>
                 </div>
                 <details class="agency-summary-disclosure">
-                  <summary>Read full call handoff narrative</summary>
+                  <summary>Full call summary</summary>
                   <p id="agencyHandoffBrief"></p>
                 </details>
               </div>
@@ -272,14 +141,13 @@
               <div id="whatsAppPane" class="handoff-pane whatsapp-preview-card" hidden>
                 <div class="wa-header">
                   <span class="wa-dot" aria-hidden="true"></span>
-                  <strong>Leadcentral → Assigned Negotiator</strong>
-                  <span class="wa-time">Instant handoff</span>
+                  <strong>WhatsApp preview</strong>
+                  <span class="wa-time">Copy to share</span>
                 </div>
                 <pre id="agencyWhatsAppPreview" class="wa-body"></pre>
               </div>
-            </article>
-
-            <article class="agency-score-panel" aria-label="Buyer priority">
+            </div>
+    <div><article class="agency-score-panel" aria-label="Buyer priority">
               <div class="agency-score-head">
                 <div class="agency-score-dial" id="leadScoreDial" aria-label="Lead priority score">
                   <strong id="leadScoreValue">—</strong><span id="leadScoreOutOf">/ 100</span>
@@ -296,20 +164,45 @@
                 <span id="agencyLeadConfidence" class="agency-chip"></span>
                 <span id="agencyCompleteness" class="agency-chip"></span>
               </div>
-            </article>
-          </div>
-        </section>
-
-        <!-- BLOCK 2: Clean 6-Card Light Bento Buyer Snapshot -->
-        <section class="agency-exec-block agency-exec-block-buyer" aria-labelledby="agencySnapshotTitle">
-          <div class="agency-buyer-heading">
-            <div>
-              <p class="demo-number">THE BUYER SNAPSHOT</p>
-              <h3 id="agencySnapshotTitle">Six things your closer needs before dialing</h3>
+            </article><details class="method"><summary>How priority is assessed</summary>
+    <p>Follow-up priority is an estimate based on timing, intent, financial readiness, actionability and consistency. It measures how actionable the enquiry is, rather than the chance of a sale.</p><p id="agencyAnalysisVersion"></p>
+                
+                <div id="agencyRubricDetails" class="agency-rubric-accordion" hidden>
+                  <div class="agency-rubric-inner">
+                    <p id="agencyRawFormula" class="agency-raw-formula"></p>
+                    <p id="agencyScoreAudit" class="agency-score-audit" hidden></p>
+                  </div>
+                </div>
+              </details></div>
+  </section>
+  <section class="intel"><h3 id="agencySnapshotTitle"><span>02</span> Buyer Intelligence</h3>
+   <div class="agency-deal-strip" id="agencyDealStrip" aria-label="Enquired property versus buyer budget">
+          <div class="deal-strip-listing">
+            <div class="deal-strip-thumb" id="agencyListingThumb" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-5.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>
             </div>
-            <p class="agency-buyer-subnote">Buyer-stated facts &amp; explicit qualifications</p>
+            <div class="deal-strip-meta">
+              <span class="deal-strip-kicker">Asking price</span>
+              <strong id="agencyDealAdPrice">Original listing</strong>
+              <small id="agencyDealAdNote">Public listing context</small>
+            </div>
           </div>
-          <dl class="agency-buyer-facts" id="agencyBuyerFacts"></dl>
+
+          <div class="deal-strip-arrow" aria-hidden="true">→</div>
+
+          <div class="deal-strip-budget">
+            <span class="deal-strip-kicker">Buyer budget</span>
+            <strong id="agencyDealBudgetPrimary">Not confirmed</strong>
+            <div id="agencyDealBudgetTags" class="deal-strip-tags"></div>
+          </div>
+
+          <div id="agencyUpsideBanner" class="agency-upside-banner" hidden>
+            <span class="agency-upside-icon" aria-hidden="true">✓</span>
+            <div id="agencyUpsideText"></div>
+          </div>
+        </div>
+
+        <dl class="agency-buyer-facts" id="agencyBuyerFacts"></dl>
           <div class="agency-snapshot-context">
             <div class="agency-property-fit-compact">
               <div class="fit-compact-head">
@@ -319,34 +212,20 @@
               <p id="agencyPropertyFitReason"></p>
             </div>
             <div class="agency-verify-compact" id="agencyVerifyCard" hidden>
-              <strong>Flagged to verify on callback</strong>
+              <strong>Confirm on the next call</strong>
               <p id="agencyOpenQuestions"></p>
             </div>
           </div>
-        </section>
-
-        <!-- BLOCK 3: High-Taste Conversion Card + Optional Single QA Drawer -->
-        <section class="agency-exec-block agency-exec-block-close" aria-label="Agency next steps and optional quality review">
-          <div class="agency-closing-cta">
-            <div class="agency-closing-copy">
-              <span class="closing-eyebrow">TURN ENQUIRIES INTO CLOSER-READY BRIEFS</span>
-              <h3>Want briefs like this landing in your team's WhatsApp &amp; CRM on every portal enquiry?</h3>
-              <p>Equip your negotiators with true budget, dealbreakers, and next action before they dial. Let's scope the channels and handoff for your agency.</p>
-            </div>
-            <div class="agency-closing-buttons">
-              <a href="#booking" class="btn btn-closing-primary booking">Book a 15-Min Agency Call →</a>
-              <button type="button" class="btn btn-closing-secondary" id="copyAgencyBriefBottom">Copy CRM brief</button>
-            </div>
-          </div>
-
-          <details id="agencyAuditDrawer" class="agency-audit-drawer">
-            <summary id="agencyAuditSummary">View Call Quality, Buyer Experience &amp; Scoring Rubric</summary>
+        <div id="opener" hidden><strong>Suggested opening</strong><p id="openingLine"></p></div>
+  </section>
+  <details id="agencyAuditDrawer" class="agency-audit-drawer">
+            <summary id="agencyAuditSummary">03 · Buyer Experience</summary>
             <div class="agency-audit-body">
               <section class="agency-audit-section agency-experience" id="agencyExperience" aria-labelledby="agencyExperienceTitle">
                 <div class="agency-experience-heading">
                   <div>
                     <p class="demo-number">BUYER EXPERIENCE</p>
-                    <h3 id="agencyExperienceTitle">How Sarah handled the human experience</h3>
+                    <h3 id="agencyExperienceTitle">How Sarah handled the call</h3>
                   </div>
                   <div class="agency-experience-overall" aria-label="Buyer Experience average">
                     <strong id="agencyExperienceOverall">—</strong><span>/ 5</span>
@@ -370,18 +249,6 @@
                 </div>
               </section>
 
-              <section class="agency-audit-section">
-                <div class="agency-quality">
-                  <div><p class="demo-number">LEAD SCORING</p><h3>Priority rubric &amp; arithmetic</h3><p id="agencyAnalysisVersion"></p></div>
-                </div>
-                <div id="agencyRubricDetails" class="agency-rubric-accordion" hidden>
-                  <div class="agency-rubric-inner">
-                    <p id="agencyRawFormula" class="agency-raw-formula"></p>
-                    <p id="agencyScoreAudit" class="agency-score-audit" hidden></p>
-                  </div>
-                </div>
-              </section>
-
               <section class="agency-audit-section" id="agencySentimentDetails" hidden>
                 <div class="agency-audit-sentiment-head">
                   <div><p class="demo-number">CONVERSATION SENTIMENT</p><h3>Buyer mood &amp; engagement</h3></div>
@@ -402,34 +269,9 @@
               </section>
             </div>
           </details>
-        </section>
-
-        <p class="agency-view-disclaimer">AI-generated brief for human sales review. Browser demo does not push data to external CRMs.</p>
-      </div>
-    </section>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <div class="container footer-inner">
-    <a class="brand" href="/" aria-label="Leadcentral home"><span class="brand-mark" aria-hidden="true"><span></span></span><span>Leadcentral</span></a>
-    <p>AI Buyer Qualification &amp; Sales Intelligence for Real Estate Agencies.</p>
-    <a href="/">Back to website ↑</a>
-  </div>
-</footer>
-
-<dialog id="booking" aria-labelledby="booking-title">
-  <p class="eyebrow"><span class="eyebrow-line"></span> AGENCY ONBOARDING &amp; PILOT</p>
-  <h2 id="booking-title">Book a 15-minute agency walkthrough</h2>
-  <p>We’ll review your portal enquiry volume, target buyer languages, and CRM / WhatsApp handoff workflow to scope Sarah for your agency.</p>
-  <div class="dialog-contact-box">
-    <strong>Bring your test brief:</strong>
-    <p>Select Executive View or WhatsApp Alert, then copy the handoff in your preferred format.</p>
-  </div>
-  <div class="dialog-actions">
-    <form method="dialog"><button class="btn btn-primary">Back to my Agency Brief</button></form>
-    <a href="/#for-agencies" class="btn btn-secondary">View Agency Pricing &amp; ROI</a>
-  </div>
-</dialog>
-</body>
-</html>
+  <div class="export"><p>AI-generated for human review. Only the sales handoff is copied.</p><button type="button" class="outline" id="copyAgencyBriefBottom">Copy CRM brief</button></div>
+  <section class="next"><div><h3>How would this work at your agency?</h3><p>Bring a listing. We’ll map the first call, team handover and CRM options in 15 minutes.</p></div><a class="btn booking primary" href="https://calendar.app.google/msDBRuYrUSC39cRg6" target="_blank" rel="noopener noreferrer">Book a walkthrough<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></section>
+  <a class="textlink again" href="/demo">Try another conversation <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+ </div></section>
+</section></main>
+<footer><div class="wrap"><a class="brand" href="/" aria-label="Leadcentral home"><img src="/assets/leadcentral-logo.svg" alt="Leadcentral" width="1771" height="360"></a><a href="/demo">Try Sarah</a><a href="/#agency-brief">Sample brief</a><a href="https://calendar.app.google/msDBRuYrUSC39cRg6" target="_blank" rel="noopener noreferrer">Book a walkthrough ↗</a><small>© Leadcentral OÜ</small></div></footer></body></html>

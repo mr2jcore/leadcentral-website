@@ -1439,7 +1439,7 @@ body.brief-preview-mode .agency-view{display:block;margin-top:0;animation:none}
 /* Light-Mode Property Fit & Open Questions Strip */
 .agency-snapshot-context{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
   gap:12px;
   margin-top:12px;
 }
@@ -1562,6 +1562,9 @@ body.brief-preview-mode .agency-view{display:block;margin-top:0;animation:none}
     padding-top:10px;
     border-top:1px solid #e1e9f7;
   }
+  .agency-closing-buttons .btn{white-space:normal;height:auto}
+  .agency-eval-item>div{flex-wrap:wrap;gap:6px}
+  .agency-eval-item{min-width:0;overflow-wrap:anywhere}
   .handoff-view-tabs{width:100%}
   .agency-closer-grid .agency-handoff-head .handoff-tab{
     width:auto;
@@ -1578,4 +1581,9 @@ body.brief-preview-mode .agency-view{display:block;margin-top:0;animation:none}
   .agency-exec-block-buyer .agency-buyer-facts{
     grid-template-columns:1fr;
   }
+}
+
+/* The brand still links home when the full header cannot fit both links. */
+@media(min-width:761px) and (max-width:940px){
+  .site-header .header-cta{display:none}
 }

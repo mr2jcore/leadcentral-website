@@ -204,6 +204,7 @@ export async function onRequestPost({request,env}){
   // Numeric grade is a deterministic representation of the lead score,
   // not a separate opinion. Normalize contradictory LLM grade/score pairs.
   if(fields.lead_score_status==="unscored"){
+    fields.lead_score=null; // Never export the neutral rubric baseline as a buyer score.
     fields.lead_quality_grade="unscored_needs_review";
   }else if(Number.isInteger(fields.lead_score) &&
     fields.lead_score>=0 && fields.lead_score<=100 &&

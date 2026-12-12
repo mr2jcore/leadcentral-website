@@ -428,7 +428,7 @@ function parseQualifiedValue(raw) {
 
 function classifyQualTone(note) {
   const s = String(note || "").toLowerCase();
-  if (/assumed|unconfirmed|not verified|verify|not explicitly|estimated|tentative|pending|unknown/.test(s)) return "caution";
+  if (/assumed|unconfirmed|not confirmed|not verified|verify|not explicitly|estimated|tentative|pending|unknown|inferred|unverified/.test(s)) return "caution";
   if (/confirmed|firm|verified|explicitly/.test(s)) return "confirmed";
   return "neutral";
 }
@@ -448,16 +448,28 @@ function isNoneValue(raw) {
   return !s || /^(?:none(?:\s+stated(?:\s+by\s+buyer)?|\s+identified|\s+mentioned)?|not\s+confirmed|no\s+dealbreakers?|n\/?a|unknown)\.?$/i.test(s);
 }
 
+// One scoring rule for the dial, WhatsApp and CRM, including older API responses.
+function buyerPriority(f) {
+  const status = String(f.lead_score_status || "").trim().toLowerCase();
+  const score = f.lead_score;
+  const scored = ["supported", "provisional"].includes(status) &&
+    f.lead_quality_grade !== "unscored_needs_review" &&
+    Number.isFinite(score) && score >= 0 && score <= 100;
+  const shownScore = scored ? Math.round(score) : 0;
+  const label = scored ? shownScore + "/100" + (status === "provisional" ? " · Provisional" : "") : "Unscored";
+  return { status: scored ? status : "unscored", scored, shownScore, label };
+}
+
 function buildWhatsAppAlertText(report) {
   const f = report.fields || {};
-  const score = Number.isInteger(f.lead_score) && f.lead_score >= 0 && f.lead_score <= 100 ? f.lead_score + "/100" : "Unscored";
+  const { scored, label: score } = buyerPriority(f);
   const grades = {
     "A_high_intent": "Priority A · High-Intent",
     "B_medium_intent": "Priority B · Active Search",
     "C_low_intent_or_browsing": "Priority C · Early-Stage",
     "unscored_needs_review": "Needs Human Review"
   };
-  const gradeLabel = grades[f.lead_quality_grade] || "Buyer Brief";
+  const gradeLabel = scored ? (grades[f.lead_quality_grade] || "Buyer Brief") : "Needs Human Review";
   const nextAct = cleanDisplayString(f.agency_follow_up_recommendation) || "Review buyer profile and follow up.";
   const budget = cleanDisplayString(f.budget_range) || "Not confirmed";
   const timeline = cleanDisplayString(f.buying_timeline) || "Not confirmed";
@@ -469,7 +481,7 @@ function buildWhatsAppAlertText(report) {
   const hasVerify = openQ && !/^(?:none(?:\s+(?:identified|stated|flagged|noted))?|no\s+(?:open\s+questions|outstanding\s+(?:questions|issues)|gaps?\s+(?:identified|flagged)|further\s+questions)|n\/?a|not\s+applicable|nothing\s+to\s+verify)\.?$/i.test(openQ);
 
   const lines = [
-    "🟢 *LEADCENTRAL CLOSER BRIEF*",
+    (scored ? "🟢" : "⚪") + " *LEADCENTRAL CLOSER BRIEF*",
     "*" + gradeLabel + "* (" + score + ")",
     "",
     "*NEXT ACTION:*",
@@ -497,6 +509,11 @@ function setHandoffTab(which) {
   waTab.setAttribute("aria-selected", showWa ? "true" : "false");
   execPane.hidden = showWa;
   waPane.hidden = !showWa;
+  for (const id of ["copyAgencyBrief", "copyAgencyBriefBottom"]) {
+    const button = $(id);
+    clearTimeout(copyTimers.get(button));
+    button.textContent = copyLabel();
+  }
 }
 
 if ($("tabExecBrief") && $("tabWhatsAppPreview")) {
@@ -517,9 +534,7 @@ function resetAgencyView() {
   setHandoffTab("exec");
   const auditDrawer = $("agencyAuditDrawer");
   if (auditDrawer) auditDrawer.open = false;
-  $("copyAgencyBrief").textContent = "Copy CRM / WhatsApp Brief";
-  const bottomCopy = $("copyAgencyBriefBottom");
-  if (bottomCopy) bottomCopy.textContent = "Copy buyer brief";
+
 }
 
 async function requestReportProof() {
@@ -547,7 +562,7 @@ function renderExecutiveMood(report) {
   const valid=turns.filter(t=>Number.isFinite(t.time_seconds)&&
     (Number.isFinite(t.sentiment)||Number.isFinite(t.frustration)));
   const scoredTurns=Number.isInteger(sentiment?.scored_turns)?sentiment.scored_turns:valid.length;
-  if(!sentiment || scoredTurns===0 || !["positive","neutral","negative"].includes(sentiment.label)){
+  if(!sentiment || scoredTurns<=0 || !["positive","neutral","negative"].includes(sentiment.label)){
     pill.hidden=true; details.hidden=true; if(summary)summary.hidden=true;
     $("agencySentimentTrajectory").replaceChildren();
     return;
@@ -599,7 +614,7 @@ function renderBuyerExperience(report){
       "This call does not have Buyer Experience scores yet. New completed calls are evaluated with LC-BXE-1.0.";
   const rows=$("agencyExperienceRows"),evidence=$("agencyExperienceEvidenceBody");
   rows.replaceChildren();evidence.replaceChildren();
-  let hasNotes=false;
+  let hasNotes=false, hasQuotes=false;
   for(const [id,name] of Object.entries(EXPERIENCE_NAMES)){
     const x=dims[id]||{},valid=Number.isInteger(x.score)&&x.score>=1&&x.score<=5;
     const row=element("div",null,"agency-experience-row");
@@ -621,6 +636,7 @@ function renderBuyerExperience(report){
           if(!Number.isFinite(e.time_seconds)||typeof e.quote!=="string")continue;
           const t=Math.max(0,Math.floor(e.time_seconds));
           const time=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+          hasQuotes=true;
           detail.append(element("blockquote",time+" · "+(e.speaker==="user"?"Buyer":"Sarah")+": “"+e.quote+"”"));
         }
       }
@@ -628,6 +644,8 @@ function renderBuyerExperience(report){
     }
   }
   $("agencyExperienceEvidence").hidden=!hasNotes;
+  $("agencyExperienceEvidence").querySelector("h4").textContent =
+    hasQuotes ? "Transcript evidence & evaluator notes" : "Evaluator notes";
   const alignment=report.viewing_alignment||null;
   const note=$("agencyViewingAlignment");
   note.hidden=!alignment?.flag_for_review;
@@ -641,6 +659,14 @@ function renderBuyerExperience(report){
         alignment.agent_response_window_seconds+
         " seconds. Review the conversation before assigning a cause or conclusion."));
   }
+}
+
+// The structured currency qualification takes precedence over conflicting model commentary.
+function evaluatorText(value, fields) {
+  const text = cleanDisplayString(value);
+  if (!/\b(?:EUR|euros?|currency)\b[^()]{0,40}\b(?:assumed|inferred|unconfirmed|not (?:explicitly )?confirmed)\b/i.test(fields?.budget_range || "")) return text;
+  return text.replace(/\b(?:buyer provided a budget amount and currency|(?:Sarah|the agent|the buyer|buyer) (?:tactfully )?confirmed (?:the )?budget and currency)\b/gi,
+    "The budget currency still needs confirmation");
 }
 
 function renderEvaluationDetails(report) {
@@ -663,7 +689,7 @@ function renderEvaluationDetails(report) {
     head.append(element("strong", label),
       element("span", badgeText, "agency-eval-result " + (x.result || "unknown")));
     card.append(head);
-    if (x.rationale) card.append(element("p", cleanDisplayString(x.rationale)));
+    if (x.rationale) card.append(element("p", evaluatorText(x.rationale, report.fields)));
     list.append(card);
   }
   box.hidden = !visible;
@@ -691,11 +717,11 @@ function renderDealStripAndBanner(f) {
     const fallbackMatch = String(f.advertised_property_fit_reason || f.agency_handoff_brief || "")
       .match(/advertised\s+(?:listing\s+)?(?:asking\s+)?price\s+of\s+(€\s*[0-9][0-9,.]*)/i);
     if (fallbackMatch) adRaw = fallbackMatch[1].trim() + " (from call context; verify current price)";
-    else if (currentScrapedPrice) adRaw = "€" + Math.round(currentScrapedPrice).toLocaleString("en-GB") + " (public asking price)";
+    else if (currentScrapedPrice) adRaw = "€" + Math.round(currentScrapedPrice).toLocaleString("en-GB") + " (public asking price; verify current price)";
   }
   const parsedAd = parseQualifiedValue(adRaw);
   setAgencyText("agencyDealAdPrice", parsedAd.primary || "Advertised property");
-  setAgencyText("agencyDealAdNote", parsedAd.notes[0] || "Original enquired listing");
+  setAgencyText("agencyDealAdNote", parsedAd.notes.join(" · ") || "Original enquired listing");
 
   // 2. Stated Buyer Budget + Epistemic Qualification Micro-Badges
   const budgetText = String(f.budget_range || "");
@@ -711,8 +737,9 @@ function renderDealStripAndBanner(f) {
   }
 
   // 3. Concise Portfolio Opportunity Callout (zero raw parenthetical duplication)
-  const evidence = /\b(?:confirmed|firm|explicitly stated)\b/i.test(budgetText) &&
-    !/\b(?:unconfirmed|not verified|assumed|inferred|estimated|tentative)\b/i.test(budgetText);
+  const evidence = /€|\bEUR\b/i.test(budgetText) &&
+    /\b(?:confirmed|firm|explicitly stated)\b/i.test(budgetText) &&
+    !/\b(?:unconfirmed|unverified|not|never|assumed|inferred|estimated|tentative|unknown|pending|verify|unclear|to be confirmed|needs confirmation)\b/i.test(budgetText);
   const adPrice = extractMaxEuroAmount(adRaw) || currentScrapedPrice;
   const ceiling = extractMaxEuroAmount(budgetText);
   const welcomes = /welcom|open_to_alternatives|advertised_and_alternatives/i.test(
@@ -727,7 +754,7 @@ function renderDealStripAndBanner(f) {
     );
     banner.hidden = false;
   } else if (welcomes) {
-    const upsideHint = (adPrice && ceiling && ceiling > adPrice * 1.08)
+    const upsideHint = (evidence && adPrice && ceiling && ceiling > adPrice * 1.08)
       ? "Open to wider portfolio up to " + fmt(ceiling)
       : "Open to advertised listing & matching portfolio options";
     textEl.append(
@@ -748,10 +775,7 @@ function displayAgencyReport(report) {
 
   renderDealStripAndBanner(f);
 
-  const status = String(f.lead_score_status || "").toLowerCase();
-  const score = typeof f.lead_score === "number" ? f.lead_score : null;
-  const scored = status !== "unscored" && Number.isFinite(score) && score >= 0 && score <= 100;
-  const shownScore = scored ? Math.round(score) : 0;
+  const { status, scored, shownScore } = buyerPriority(f);
   const dialEl = $("leadScoreDial");
   dialEl.style.setProperty("--percent", shownScore + "%");
   dialEl.style.setProperty("--dial-color", !scored ? "#94a3b8" : shownScore >= 80 ? "#12a16b" : shownScore >= 55 ? "#2450ee" : "#d97706");
@@ -765,9 +789,9 @@ function displayAgencyReport(report) {
     "C_low_intent_or_browsing": "Priority C · Early-Stage / Browsing",
     "unscored_needs_review": "Needs Human Review (Short Call)"
   };
-  setAgencyText("agencyLeadGrade", grades[f.lead_quality_grade] || (scored ? "Estimated Buyer Priority" : "Needs Human Review"));
+  setAgencyText("agencyLeadGrade", scored ? (grades[f.lead_quality_grade] || "Estimated Buyer Priority") : "Needs Human Review");
 
-  const parsedReason = splitFormulaAndSentences(f.lead_score_reason);
+  const parsedReason = splitFormulaAndSentences(evaluatorText(f.lead_score_reason, f));
   const bulletsEl = $("agencyExecutiveBullets");
   bulletsEl.replaceChildren();
   const cleanPrioritySentence = value => String(value || "")
@@ -793,7 +817,7 @@ function displayAgencyReport(report) {
   const rubricDetails = $("agencyRubricDetails");
   const rawFormulaEl = $("agencyRawFormula");
   const auditEl = $("agencyScoreAudit");
-  if (parsedReason.formula || audit.checked) {
+  if (scored && (parsedReason.formula || audit.checked)) {
     rubricDetails.hidden = false;
     rawFormulaEl.textContent = parsedReason.formula
       ? "Rubric breakdown: " + parsedReason.formula + " (Baseline 50 + Timeline + Intent + Readiness + Actionability + Consistency)"
@@ -995,8 +1019,7 @@ function agencyBriefToText(report) {
   const line=(key,label)=>label+": "+(formatFactValue(f[key]).text||"Not confirmed");
   const extra=cleanDisplayString(f.open_questions_for_agent);
   const omitExtra=!extra||/^(?:none(?:\s+(?:identified|stated|flagged|noted))?|no\s+(?:open\s+questions|outstanding\s+(?:questions|issues)|gaps?\s+(?:identified|flagged)|further\s+questions)|n\/?a|not\s+applicable|nothing\s+to\s+verify)\.?$/i.test(extra);
-  const score=Number.isInteger(f.lead_score)&&f.lead_score>=0&&f.lead_score<=100?
-    f.lead_score+"/100":"Unscored";
+  const score = buyerPriority(f).label;
   return [
     "LEADCENTRAL — BUYER SALES HANDOFF",
     "NEXT BEST ACTION: "+(cleanDisplayString(f.agency_follow_up_recommendation)||"Review buyer details and follow up."),
@@ -1017,22 +1040,33 @@ function agencyBriefToText(report) {
   ].join("\n");
 }
 
-async function copyBriefHandler(btnEl, defaultLabel) {
+const copyTimers = new WeakMap();
+function copyLabel() {
+  const whatsapp = !$("whatsAppPane").hidden;
+  const prefix = document.body.classList.contains("brief-preview-mode") ? "Copy example " : "Copy ";
+  return prefix + (whatsapp ? "WhatsApp alert" : "CRM brief");
+}
+
+async function copyBriefHandler(button) {
   if (!lastAgencyReport) return;
+  const report = lastAgencyReport;
+  const whatsapp = !$("whatsAppPane").hidden;
+  let feedback;
   try {
-    await navigator.clipboard.writeText(agencyBriefToText(lastAgencyReport));
-    btnEl.textContent = "Copied ✓";
-    setTimeout(() => { btnEl.textContent = document.body.classList.contains("brief-preview-mode") ? "Copy example brief" : defaultLabel; }, 2600);
+    await navigator.clipboard.writeText(whatsapp ? buildWhatsAppAlertText(report) : agencyBriefToText(report));
+    feedback = "Copied ✓";
   } catch {
-    btnEl.textContent = "Copy unavailable";
+    feedback = "Copy unavailable";
   }
+  if (report !== lastAgencyReport || whatsapp === $("whatsAppPane").hidden) return;
+  clearTimeout(copyTimers.get(button));
+  button.textContent = feedback;
+  copyTimers.set(button, setTimeout(() => { button.textContent = copyLabel(); }, 2600));
 }
 
 $("retryAnalysis").addEventListener("click", () => void fetchAgencyReport());
-$("copyAgencyBrief").addEventListener("click", () => void copyBriefHandler($("copyAgencyBrief"), "Copy CRM / WhatsApp Brief"));
-const bottomCopyBtn = $("copyAgencyBriefBottom");
-if (bottomCopyBtn) {
-  bottomCopyBtn.addEventListener("click", () => void copyBriefHandler(bottomCopyBtn, "Copy buyer brief"));
+for (const id of ["copyAgencyBrief", "copyAgencyBriefBottom"]) {
+  $(id).addEventListener("click", event => void copyBriefHandler(event.currentTarget));
 }
 
 let activeAttempt = 0;
@@ -1268,7 +1302,7 @@ $("copyBriefing").addEventListener("click", async () => {
   view.insertBefore(note,view.firstChild);
   reportState("pending","Opening the saved example brief…");
 
-  void import("/preview/agency-brief-last-call.js?v=20261211-1")
+  void import("/preview/agency-brief-last-call.js?v=20261212-3")
     .then(({default: snapshot}) => {
       if(snapshot?.preview_metadata?.source!=="anonymized-snapshot" ||
          snapshot?.status!=="ready" || !snapshot?.fields) {
@@ -1276,9 +1310,7 @@ $("copyBriefing").addEventListener("click", async () => {
       }
       displayAgencyReport(snapshot);
       // The design preview is not a real-time report and must not imply so.
-      const copy=$("copyAgencyBrief"),bottom=$("copyAgencyBriefBottom");
-      if(copy)copy.textContent="Copy example brief";
-      if(bottom)bottom.textContent="Copy example brief";
+      setHandoffTab("exec");
       if(marker)marker.textContent="SAVED CALL · DESIGN PREVIEW";
     })
     .catch(() => reportState("unavailable",

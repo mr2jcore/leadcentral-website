@@ -20,7 +20,7 @@ export default {
     "lead_score": 92,
     "lead_score_status": "supported",
     "lead_quality_grade": "A_high_intent",
-    "lead_score_reason": "50 + T(11) + I(20) + R(3) + A(8) + C(0) = 92. T: Buyer intends to buy within 6 months. I: Buyer has clear expressed intent to purchase and a concrete next step (viewings). R: Buyer provided a budget amount and currency. A: Buyer specified a concrete property-search objective (viewings for advertised and alternatives). C: No unresolved contradictions.",
+    "lead_score_reason": "50 + T(11) + I(20) + R(3) + A(8) + C(0) = 92. T: Buyer intends to buy within 6 months. I: Buyer has clear expressed intent to purchase and a concrete next step (viewings). R: Buyer stated a range with EUR assumed and still to be confirmed. A: Buyer specified a concrete property-search objective (viewings for advertised and alternatives). C: No unresolved contradictions.",
     "lead_score_confidence": "high",
     "lead_score_rubric_version": "LC-LQS-2.0",
     "qualification_completeness": "complete",
@@ -29,7 +29,7 @@ export default {
     "advertised_property_fit_reason": "Buyer's budget of €300,000-€350,000 (EUR assumed) is above the advertised price of €279,000. The agent confirmed the budget 'sits comfortably around the listing's advertised two hundred and seventy nine thousand'.",
     "agency_handoff_brief": "Buyer wants to view the advertised apartment in Reserva de Marbella and welcomes similar options around Marbella, ideally on the same day, during their visit in one week. Budget: €300,000-€350,000 (EUR assumed). Must-have: lively community. Dealbreaker: highway noise. Purchase timeline: 6 months. Agent to arrange viewings for advertised and suitable alternatives.",
     "agency_follow_up_recommendation": "Arrange viewings for the advertised apartment and comparable options around Marbella for the buyer's visit in one week, ensuring properties meet the budget, community preference, and avoid highway noise.",
-    "open_questions_for_agent": "none identified"
+    "open_questions_for_agent": "Confirm the budget currency with the buyer and verify the current listing price."
   },
   "evaluations": {
     "rapport_built": "success",
@@ -46,7 +46,7 @@ export default {
     },
     "search_criteria_uncovered": {
       "result": "success",
-      "rationale": "Sarah established property type (apartment), target area (around Marbella), buying timeline (6 months after viewing), and budget (300-350k EUR) for the search, including alternatives."
+      "rationale": "Sarah established property type (apartment), target area (around Marbella), buying timeline (6 months after viewing), and budget (300–350k, EUR assumed) for the search, including alternatives."
     },
     "advertised_listing_scope_and_next_step": {
       "result": "success",
@@ -58,7 +58,7 @@ export default {
     },
     "advertised_property_fit_handling": {
       "result": "success",
-      "rationale": "The advertised listing price (279k) was within the buyer's stated budget (300-350k), so there was no conflict to resolve. Sarah tactfully confirmed the budget and currency."
+      "rationale": "The advertised price of €279,000 is below the stated range of 300,000–350,000 if the buyer meant EUR. Confirm the currency and current price."
     },
     "must_haves_and_dealbreakers_distinguished": {
       "result": "success",

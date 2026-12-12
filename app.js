@@ -1,28 +1,27 @@
-// Site-wide meeting & hero quick-launch controls.
-const bookingUrl = "";
-const dialog = document.getElementById("booking");
-if (bookingUrl) {
-  document.querySelectorAll(".booking").forEach(link => { link.href = bookingUrl; });
-} else if (dialog) {
-  document.querySelectorAll(".booking").forEach(link => {
-    link.addEventListener("click", event => {
-      event.preventDefault();
-      dialog.showModal();
-    });
-  });
-}
-
-// Hero quick-launch form -> redirects cleanly to /demo with sample or custom URL
-const heroQuickForm = document.getElementById("heroQuickDemo");
-if (heroQuickForm) {
-  heroQuickForm.addEventListener("submit", event => {
-    event.preventDefault();
-    const input = document.getElementById("heroListingInput");
-    const raw = (input?.value || "").trim();
-    if (raw) {
-      window.location.href = "/demo?url=" + encodeURIComponent(raw);
-    } else {
-      window.location.href = "/demo?preset=marbella-flat";
-    }
-  });
+const menu = document.querySelector('.menu');
+document.addEventListener('click', event => {
+  if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.open) {
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  }
+});
+const buyer = document.querySelector('#buyerLine');
+if (buyer) {
+  const agent = document.querySelector('#sarahLine');
+  const examples = [
+    [buyer.textContent,agent.textContent],
+    ['“I work from home. Is the road busy?”','“I can’t tell from the listing. I’ll ask the agent to check daytime noise.”'],
+    ['“We need a lift. This one has stairs.”','“Would you like the team to look for similar homes with a lift?”']
+  ];
+  let slide = 0;
+  function showExample(step) {
+    slide = (slide + step + examples.length) % examples.length;
+    [buyer.textContent,agent.textContent] = examples[slide];
+    document.querySelector('#counter').textContent = (slide+1)+' / '+examples.length;
+  }
+  document.querySelector('#prev').onclick = () => showExample(-1);
+  document.querySelector('#next').onclick = () => showExample(1);
 }

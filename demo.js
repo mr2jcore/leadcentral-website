@@ -413,6 +413,97 @@ function reportState(which, message, allowRetry = false) {
     $("retryAnalysis").hidden = !allowRetry;
   }
 }
+function parseQualifiedValue(raw) {
+  const cleaned = cleanDisplayString(raw || "");
+  if (!cleaned) return { primary: "", notes: [] };
+  const notes = [];
+  for (const m of cleaned.matchAll(/\(([^()]+)\)/g)) {
+    const note = m[1].trim();
+    if (note) notes.push(note);
+  }
+  let primary = cleaned.replace(/\s*\([^()]+\)/g, "").replace(/\s{2,}/g, " ").trim().replace(/^[,;.\s]+|[,;.\s]+$/g, "");
+  primary = primary.replace(/(\d)\s*-\s*(?=€|\d)/g, "$1 – ");
+  return { primary: primary || cleaned, notes };
+}
+
+function classifyQualTone(note) {
+  const s = String(note || "").toLowerCase();
+  if (/assumed|unconfirmed|not verified|verify|not explicitly|estimated|tentative|pending|unknown/.test(s)) return "caution";
+  if (/confirmed|firm|verified|explicitly/.test(s)) return "confirmed";
+  return "neutral";
+}
+
+function stripRedundantPrefix(raw, kind) {
+  let s = cleanDisplayString(raw || "");
+  if (!s) return "";
+  if (kind === "must") s = s.replace(/^(?:must[-\s]?haves?|essential(?:\s+features?)?|required)\s*[:\-–]\s*/i, "");
+  if (kind === "deal") s = s.replace(/^(?:deal[-\s]?breakers?|avoid|excluded|reject(?:ed)?)\s*[:\-–]\s*/i, "");
+  if (kind === "type") s = s.replace(/^(?:preferred|property\s*types?)\s*[:\-–]\s*/i, "");
+  s = s.replace(/\.$/, "").trim();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+}
+
+function isNoneValue(raw) {
+  const s = String(raw || "").trim();
+  return !s || /^(?:none(?:\s+stated(?:\s+by\s+buyer)?|\s+identified|\s+mentioned)?|not\s+confirmed|no\s+dealbreakers?|n\/?a|unknown)\.?$/i.test(s);
+}
+
+function buildWhatsAppAlertText(report) {
+  const f = report.fields || {};
+  const score = Number.isInteger(f.lead_score) && f.lead_score >= 0 && f.lead_score <= 100 ? f.lead_score + "/100" : "Unscored";
+  const grades = {
+    "A_high_intent": "Priority A · High-Intent",
+    "B_medium_intent": "Priority B · Active Search",
+    "C_low_intent_or_browsing": "Priority C · Early-Stage",
+    "unscored_needs_review": "Needs Human Review"
+  };
+  const gradeLabel = grades[f.lead_quality_grade] || "Buyer Brief";
+  const nextAct = cleanDisplayString(f.agency_follow_up_recommendation) || "Review buyer profile and follow up.";
+  const budget = cleanDisplayString(f.budget_range) || "Not confirmed";
+  const timeline = cleanDisplayString(f.buying_timeline) || "Not confirmed";
+  const area = cleanDisplayString(f.target_neighborhoods) || "Not confirmed";
+  const must = stripRedundantPrefix(f.hard_feature_requirements, "must") || "Not confirmed";
+  const deal = stripRedundantPrefix(f.property_dealbreakers, "deal") || "None stated";
+  const scope = formatFactValue(f.listing_interest_scope).text || "Not confirmed";
+  const openQ = cleanDisplayString(f.open_questions_for_agent);
+  const hasVerify = openQ && !/^(?:none(?:\s+(?:identified|stated|flagged|noted))?|no\s+(?:open\s+questions|outstanding\s+(?:questions|issues)|gaps?\s+(?:identified|flagged)|further\s+questions)|n\/?a|not\s+applicable|nothing\s+to\s+verify)\.?$/i.test(openQ);
+
+  const lines = [
+    "🟢 *LEADCENTRAL CLOSER BRIEF*",
+    "*" + gradeLabel + "* (" + score + ")",
+    "",
+    "*NEXT ACTION:*",
+    nextAct,
+    "",
+    "• *Budget:* " + budget,
+    "• *Timeline:* " + timeline,
+    "• *Area:* " + area,
+    "• *Must-have:* " + must,
+    "• *Dealbreaker:* " + deal,
+    "• *Scope:* " + scope
+  ];
+  if (hasVerify) lines.push("• *Verify on call:* " + openQ);
+  return lines.join("\n");
+}
+
+function setHandoffTab(which) {
+  const execTab = $("tabExecBrief"), waTab = $("tabWhatsAppPreview");
+  const execPane = $("execBriefPane"), waPane = $("whatsAppPane");
+  if (!execTab || !waTab || !execPane || !waPane) return;
+  const showWa = which === "whatsapp";
+  execTab.classList.toggle("is-active", !showWa);
+  execTab.setAttribute("aria-selected", showWa ? "false" : "true");
+  waTab.classList.toggle("is-active", showWa);
+  waTab.setAttribute("aria-selected", showWa ? "true" : "false");
+  execPane.hidden = showWa;
+  waPane.hidden = !showWa;
+}
+
+if ($("tabExecBrief") && $("tabWhatsAppPreview")) {
+  $("tabExecBrief").addEventListener("click", () => setHandoffTab("exec"));
+  $("tabWhatsAppPreview").addEventListener("click", () => setHandoffTab("whatsapp"));
+}
+
 function resetAgencyView() {
   ++reportRun;
   reportOnCloseStarted = false; activeCallId = ""; reportCredential = null;
@@ -423,6 +514,7 @@ function resetAgencyView() {
   $("analysisUnavailable").hidden = true;
   $("retryAnalysis").hidden = true;
   $("agencyUpsideBanner").hidden = true;
+  setHandoffTab("exec");
   const auditDrawer = $("agencyAuditDrawer");
   if (auditDrawer) auditDrawer.open = false;
   $("copyAgencyBrief").textContent = "Copy CRM / WhatsApp Brief";
@@ -451,8 +543,6 @@ function renderExecutiveMood(report) {
   const sentiment=report.sentiment;
   const pill=$("agencySentiment"), summary=$("agencySentimentSummary");
   const details=$("agencySentimentDetails");
-  // No scored buyer turns means no defensible sentiment display. Hide all
-  // sentiment UI instead of presenting misleading 0.00/0.00/0.00/0.
   const turns=Array.isArray(report.sentiment_turns)?report.sentiment_turns.slice(0,50):[];
   const valid=turns.filter(t=>Number.isFinite(t.time_seconds)&&
     (Number.isFinite(t.sentiment)||Number.isFinite(t.frustration)));
@@ -491,7 +581,6 @@ function renderExecutiveMood(report) {
     "Possible friction near "+clock(peak.time_seconds)+".":"";
 }
 
-// Independent conversation-quality evaluation: does not modify lead priority.
 const EXPERIENCE_NAMES={
   buyer_experience_feeling_heard:"Feeling heard",
   buyer_experience_intelligent_response:"Intelligent responsiveness",
@@ -580,27 +669,72 @@ function renderEvaluationDetails(report) {
   box.hidden = !visible;
 }
 
-function renderUpsideBanner(f) {
-  const banner=$("agencyUpsideBanner"), textEl=$("agencyUpsideText");
-  banner.hidden=true; textEl.replaceChildren();
-  const budgetText=String(f.budget_range||"");
-  const evidence=/\b(?:confirmed|firm|explicitly stated)\b/i.test(budgetText) &&
+function renderDealStripAndBanner(f) {
+  const banner = $("agencyUpsideBanner"), textEl = $("agencyUpsideText");
+  banner.hidden = true; textEl.replaceChildren();
+
+  // 1. Advertised listing thumbnail & asking price
+  const thumbEl = $("agencyListingThumb");
+  if (thumbEl) {
+    const firstPhoto = document.querySelector("#propertyImages img");
+    if (firstPhoto && firstPhoto.src) {
+      const clone = element("img");
+      clone.src = firstPhoto.src;
+      clone.alt = "";
+      clone.referrerPolicy = "no-referrer";
+      thumbEl.replaceChildren(clone);
+    }
+  }
+
+  let adRaw = cleanDisplayString(f.advertised_asking_price_evidence);
+  if (!adRaw) {
+    const fallbackMatch = String(f.advertised_property_fit_reason || f.agency_handoff_brief || "")
+      .match(/advertised\s+(?:listing\s+)?(?:asking\s+)?price\s+of\s+(€\s*[0-9][0-9,.]*)/i);
+    if (fallbackMatch) adRaw = fallbackMatch[1].trim() + " (from call context; verify current price)";
+    else if (currentScrapedPrice) adRaw = "€" + Math.round(currentScrapedPrice).toLocaleString("en-GB") + " (public asking price)";
+  }
+  const parsedAd = parseQualifiedValue(adRaw);
+  setAgencyText("agencyDealAdPrice", parsedAd.primary || "Advertised property");
+  setAgencyText("agencyDealAdNote", parsedAd.notes[0] || "Original enquired listing");
+
+  // 2. Stated Buyer Budget + Epistemic Qualification Micro-Badges
+  const budgetText = String(f.budget_range || "");
+  const parsedBudget = parseQualifiedValue(budgetText);
+  setAgencyText("agencyDealBudgetPrimary", parsedBudget.primary || "Not confirmed");
+  const tagsBox = $("agencyDealBudgetTags");
+  if (tagsBox) {
+    tagsBox.replaceChildren();
+    for (const note of parsedBudget.notes) {
+      const tone = classifyQualTone(note);
+      tagsBox.append(element("span", note, "qual-tag qual-tag-" + tone));
+    }
+  }
+
+  // 3. Concise Portfolio Opportunity Callout (zero raw parenthetical duplication)
+  const evidence = /\b(?:confirmed|firm|explicitly stated)\b/i.test(budgetText) &&
     !/\b(?:unconfirmed|not verified|assumed|inferred|estimated|tentative)\b/i.test(budgetText);
-  const adPrice=extractMaxEuroAmount(f.advertised_asking_price_evidence)||currentScrapedPrice;
-  const ceiling=extractMaxEuroAmount(budgetText);
-  const welcomes=/welcom|open_to_alternatives|advertised_and_alternatives/i.test(
-    String(f.alternative_options_permission||"")+" "+String(f.listing_interest_scope||""));
-  const fmt=n=>"€"+Math.round(n).toLocaleString("en-GB");
-  if(adPrice&&ceiling&&ceiling>adPrice*1.12&&evidence){
-    const permission=welcomes?" · Alternatives welcomed":" · Confirm alternatives preference";
-    textEl.append(element("strong","PORTFOLIO OPPORTUNITY: "),
-      document.createTextNode(fmt(adPrice)+" listing · Buyer-stated budget up to "+fmt(ceiling)+permission));
-    banner.hidden=false;
-  }else if(welcomes){
-    textEl.append(element("strong","ALTERNATIVES WELCOME: "),
-      document.createTextNode("Buyer is open to other properties"+
-        (budgetText?" · Stated budget: "+budgetText:"")));
-    banner.hidden=false;
+  const adPrice = extractMaxEuroAmount(adRaw) || currentScrapedPrice;
+  const ceiling = extractMaxEuroAmount(budgetText);
+  const welcomes = /welcom|open_to_alternatives|advertised_and_alternatives/i.test(
+    String(f.alternative_options_permission || "") + " " + String(f.listing_interest_scope || ""));
+  const fmt = n => "€" + Math.round(n).toLocaleString("en-GB");
+
+  if (adPrice && ceiling && ceiling > adPrice * 1.12 && evidence) {
+    const delta = ceiling - adPrice;
+    textEl.append(
+      element("strong", "PORTFOLIO OPPORTUNITY · +" + fmt(delta) + " CEILING"),
+      element("div", welcomes ? "Confirmed budget above listing · Welcomes alternatives" : "Confirmed budget above listing · Verify alternatives")
+    );
+    banner.hidden = false;
+  } else if (welcomes) {
+    const upsideHint = (adPrice && ceiling && ceiling > adPrice * 1.08)
+      ? "Open to wider portfolio up to " + fmt(ceiling)
+      : "Open to advertised listing & matching portfolio options";
+    textEl.append(
+      element("strong", "ALTERNATIVES WELCOME"),
+      element("div", upsideHint)
+    );
+    banner.hidden = false;
   }
 }
 
@@ -612,16 +746,18 @@ function displayAgencyReport(report) {
   callNote.hidden = !report.call_note;
   callNote.textContent = report.call_note || "";
 
-  renderUpsideBanner(f);
+  renderDealStripAndBanner(f);
 
   const status = String(f.lead_score_status || "").toLowerCase();
   const score = typeof f.lead_score === "number" ? f.lead_score : null;
   const scored = status !== "unscored" && Number.isFinite(score) && score >= 0 && score <= 100;
   const shownScore = scored ? Math.round(score) : 0;
-  $("leadScoreDial").style.setProperty("--percent", shownScore + "%");
+  const dialEl = $("leadScoreDial");
+  dialEl.style.setProperty("--percent", shownScore + "%");
+  dialEl.style.setProperty("--dial-color", !scored ? "#94a3b8" : shownScore >= 80 ? "#12a16b" : shownScore >= 55 ? "#2450ee" : "#d97706");
   setAgencyText("leadScoreValue", scored ? shownScore : "—");
   $("leadScoreOutOf").textContent = scored ? "/ 100" : "Unscored";
-  $("leadScoreDial").setAttribute("aria-label", scored ? "Lead priority " + shownScore + " out of 100" : "Lead priority unscored");
+  dialEl.setAttribute("aria-label", scored ? "Lead priority " + shownScore + " out of 100" : "Lead priority unscored");
 
   const grades = {
     "A_high_intent": "Priority A · High-Intent Buyer",
@@ -631,16 +767,14 @@ function displayAgencyReport(report) {
   };
   setAgencyText("agencyLeadGrade", grades[f.lead_quality_grade] || (scored ? "Estimated Buyer Priority" : "Needs Human Review"));
 
-  // Replace raw algebra formula with clean executive bullets + collapsible rubric audit
   const parsedReason = splitFormulaAndSentences(f.lead_score_reason);
   const bulletsEl = $("agencyExecutiveBullets");
   bulletsEl.replaceChildren();
-  // The executive card should not reveal internal rubric variable codes.
-  const cleanPrioritySentence = value => String(value||"")
-    .replace(/^\s*(?:[TIRAC]\s*[:\-]\s*)+/i,"")
-    .replace(/\b(?:T|I|R|A|C)\s*[:：]\s*/g,"")
-    .replace(/\s*\([TIRAC]\s*[:=]\s*[+-]?\d+\)/gi,"")
-    .replace(/\s{2,}/g," ").trim();
+  const cleanPrioritySentence = value => String(value || "")
+    .replace(/^\s*(?:[TIRAC]\s*[:\-]\s*)+/i, "")
+    .replace(/\b(?:T|I|R|A|C)\s*[:：]\s*/g, "")
+    .replace(/\s*\([TIRAC]\s*[:=]\s*[+-]?\d+\)/gi, "")
+    .replace(/\s{2,}/g, " ").trim();
   const execItems = parsedReason.sentences.map(cleanPrioritySentence).filter(Boolean).slice(0, 3);
   if (execItems.length >= 2) {
     for (const item of execItems) {
@@ -674,73 +808,116 @@ function displayAgencyReport(report) {
     rubricDetails.hidden = true;
   }
 
-  const statusLabels = { supported: "Supported by conversation", provisional: "Provisional Score", unscored: "Unscored" };
+  const statusLabels = { supported: "Supported by call", provisional: "Provisional", unscored: "Unscored" };
   setAgencyText("agencyLeadStatus", status ? ("Priority: " + (statusLabels[status] || status)) : "Priority status pending");
   setAgencyText("agencyLeadConfidence", f.lead_score_confidence ? ("Confidence: " + cleanDisplayString(f.lead_score_confidence)) : "Confidence: —");
   setAgencyText("agencyCompleteness", f.qualification_completeness ? ("Brief: " + cleanDisplayString(f.qualification_completeness)) : "Brief: partial");
 
-  // Six useful buyer facts for an agent about to make a callback.
-  // Never duplicate "nice-to-haves" into confirmed must-haves.
+  // Six-Card Light Bento Buyer Snapshot (clean typography + explicit epistemic pills)
   const dl = $("agencyBuyerFacts"); dl.replaceChildren();
   const addFact = (label, build) => {
-    const wrapper=element("div",null,"agency-snapshot-item");
-    const dt=element("dt",label),dd=element("dd");
+    const wrapper = element("div", null, "agency-snapshot-item");
+    const dt = element("dt", label), dd = element("dd");
     build(dd);
-    wrapper.append(dt,dd);dl.append(wrapper);
+    wrapper.append(dt, dd); dl.append(wrapper);
   };
-  const appendValue = (parent, raw) => {
-    const formatted=formatFactValue(raw);
-    if(formatted.isBadge) parent.append(element("span",formatted.text,"fact-badge fact-badge-"+(formatted.tone||"neutral")));
-    else parent.append(document.createTextNode(formatted.text||"Not confirmed"));
+  const appendQualifiedValue = (parent, raw) => {
+    const formatted = formatFactValue(raw);
+    if (formatted.isBadge) {
+      parent.append(element("span", formatted.text, "fact-badge fact-badge-" + (formatted.tone || "neutral")));
+      return;
+    }
+    const parsed = parseQualifiedValue(formatted.text);
+    const mainText = parsed.primary ? parsed.primary.charAt(0).toUpperCase() + parsed.primary.slice(1) : "Not confirmed";
+    parent.append(element("span", mainText, "fact-primary-val"));
+    if (parsed.notes.length) {
+      const qList = element("div", null, "fact-qual-list");
+      for (const note of parsed.notes) {
+        qList.append(element("span", note, "qual-tag qual-tag-" + classifyQualTone(note)));
+      }
+      parent.append(qList);
+    }
   };
-  addFact("Budget",dd=>appendValue(dd,f.budget_range));
-  addFact("Timeline",dd=>appendValue(dd,f.buying_timeline));
-  addFact("Location",dd=>appendValue(dd,f.target_neighborhoods));
-  addFact("Property type",dd=>appendValue(dd,
-    cleanDisplayString(f.property_type_preferences)||f.property_type_and_purpose));
-  addFact("Must-haves & dealbreakers",dd=>{
-    const hard=cleanDisplayString(f.hard_feature_requirements) || "Not confirmed";
-    const deal=cleanDisplayString(f.property_dealbreakers)||"Not confirmed";
-    const line1=element("div",null,"agency-fact-two-line");
-    line1.append(element("small","Must-haves"),document.createTextNode(hard));
-    const line2=element("div",null,"agency-fact-two-line");
-    line2.append(element("small","Dealbreakers"),document.createTextNode(deal));
-    dd.append(line1,line2);
+
+  addFact("Budget", dd => appendQualifiedValue(dd, f.budget_range));
+  addFact("Timeline", dd => appendQualifiedValue(dd, f.buying_timeline));
+  addFact("Target location", dd => appendQualifiedValue(dd, f.target_neighborhoods));
+  addFact("Property type", dd => {
+    const rawType = cleanDisplayString(f.property_type_preferences) || cleanDisplayString(f.property_type_and_purpose);
+    const hasPreferred = /^preferred\s*:/i.test(rawType);
+    const cleanType = stripRedundantPrefix(rawType, "type");
+    if (!cleanType) {
+      dd.append(element("span", "Not confirmed", "fact-primary-val"));
+      return;
+    }
+    appendQualifiedValue(dd, cleanType);
+    if (hasPreferred) {
+      let qList = dd.querySelector(".fact-qual-list");
+      if (!qList) { qList = element("div", null, "fact-qual-list"); dd.append(qList); }
+      qList.prepend(element("span", "Buyer preference", "qual-tag qual-tag-neutral"));
+    }
   });
-  addFact("Listing scope & alternatives",dd=>{
-    const scope=formatFactValue(f.listing_interest_scope);
-    const permission=formatFactValue(f.alternative_options_permission);
-    const scopeRow=element("div",null,"agency-fact-badge-row");
-    if(scope.isBadge) scopeRow.append(element("span",scope.text,"fact-badge fact-badge-"+(scope.tone||"neutral")));
-    else scopeRow.textContent=scope.text;
+  addFact("Must-haves & dealbreakers", dd => {
+    const stack = element("div", null, "req-chip-stack");
+    const mustClean = stripRedundantPrefix(f.hard_feature_requirements, "must");
+    const dealClean = stripRedundantPrefix(f.property_dealbreakers, "deal");
+
+    const mustChip = element("div", null, isNoneValue(mustClean) ? "req-chip req-chip-muted" : "req-chip req-chip-must");
+    mustChip.append(
+      element("span", isNoneValue(mustClean) ? "•" : "+", "req-chip-icon"),
+      element("span", isNoneValue(mustClean) ? "No hard must-haves stated" : mustClean)
+    );
+
+    const dealChip = element("div", null, isNoneValue(dealClean) ? "req-chip req-chip-muted" : "req-chip req-chip-deal");
+    dealChip.append(
+      element("span", isNoneValue(dealClean) ? "•" : "✕", "req-chip-icon"),
+      element("span", isNoneValue(dealClean) ? "No dealbreakers stated" : "Avoid: " + dealClean)
+    );
+
+    stack.append(mustChip, dealChip);
+    dd.append(stack);
+  });
+  addFact("Listing scope & alternatives", dd => {
+    const scope = formatFactValue(f.listing_interest_scope);
+    const permission = formatFactValue(f.alternative_options_permission);
+    const scopeRow = element("div", null, "agency-fact-badge-row");
+    if (scope.isBadge) scopeRow.append(element("span", scope.text, "fact-badge fact-badge-" + (scope.tone || "neutral")));
+    else scopeRow.textContent = scope.text;
     dd.append(scopeRow);
-    const permissionKey=String(f.alternative_options_permission||"").toLowerCase();
-    const scopeKey=String(f.listing_interest_scope||"").toLowerCase();
-    if(permissionKey && permissionKey!==scopeKey){
-      const permitRow=element("div",null,"agency-fact-badge-row agency-fact-permission");
-      if(permission.isBadge)permitRow.append(element("span",permission.text,"fact-badge fact-badge-"+(permission.tone||"neutral")));
-      else permitRow.textContent=permission.text;
+    const permissionKey = String(f.alternative_options_permission || "").toLowerCase();
+    const scopeKey = String(f.listing_interest_scope || "").toLowerCase();
+    if (permissionKey && permissionKey !== scopeKey) {
+      const permitRow = element("div", null, "agency-fact-badge-row agency-fact-permission");
+      if (permission.isBadge) permitRow.append(element("span", permission.text, "fact-badge fact-badge-" + (permission.tone || "neutral")));
+      else permitRow.textContent = permission.text;
       dd.append(permitRow);
     }
   });
 
-  setAgencyText("agencyAttraction", cleanDisplayString(f.buyer_attraction_profile), "Not confirmed — ask what drew the buyer to the listing photos.");
   const fitLabels = {
-    "appears_compatible": "Compatible With Buyer Criteria (Verify Details)",
-    "advertised_price_above_budget": "Mismatch · Asking Price Above Buyer Ceiling",
-    "confirmed_hard_feature_mismatch": "Mismatch · Missing Must-Have Feature (Pitch Alternatives)",
-    "multiple_confirmed_mismatches": "Mismatch · Multiple Conflicts (Pivot to Portfolio)",
-    "unknown_unverified": "Property Fit Pending Human Verification"
+    "appears_compatible": "Compatible · Verify Details",
+    "advertised_price_above_budget": "Mismatch · Above Buyer Ceiling",
+    "confirmed_hard_feature_mismatch": "Mismatch · Missing Must-Have",
+    "multiple_confirmed_mismatches": "Mismatch · Pivot to Portfolio",
+    "unknown_unverified": "Pending Verification"
   };
-  setAgencyText("agencyPropertyFitStatus", fitLabels[f.advertised_property_fit_status] || "Property Fit Pending Verification");
+  const fitStatusEl = $("agencyPropertyFitStatus");
+  setAgencyText("agencyPropertyFitStatus", fitLabels[f.advertised_property_fit_status] || "Pending Verification");
+  if (fitStatusEl) {
+    fitStatusEl.classList.toggle("is-mismatch", /mismatch|above_budget/i.test(String(f.advertised_property_fit_status || "")));
+  }
   setAgencyText("agencyPropertyFitReason", cleanDisplayString(f.advertised_property_fit_reason), "Property fit requires human confirmation on callback.");
-  setAgencyText("agencyAlternativeDirection", cleanDisplayString(f.alternative_search_direction), "Confirm whether buyer wants alternative options on follow-up.");
-  const openQuestions=cleanDisplayString(f.open_questions_for_agent);
-  const noneToVerify=!openQuestions || /^(?:none(?:\s+(?:identified|stated|flagged|noted))?|no\s+(?:open\s+questions|outstanding\s+(?:questions|issues)|gaps?\s+(?:identified|flagged)|further\s+questions)|n\/?a|not\s+applicable|nothing\s+to\s+verify)\.?$/i.test(openQuestions);
-  $("agencyVerifyCard").hidden=noneToVerify;
-  if(!noneToVerify)setAgencyText("agencyOpenQuestions",openQuestions);
+
+  const openQuestions = cleanDisplayString(f.open_questions_for_agent);
+  const noneToVerify = !openQuestions || /^(?:none(?:\s+(?:identified|stated|flagged|noted))?|no\s+(?:open\s+questions|outstanding\s+(?:questions|issues)|gaps?\s+(?:identified|flagged)|further\s+questions)|n\/?a|not\s+applicable|nothing\s+to\s+verify)\.?$/i.test(openQuestions);
+  $("agencyVerifyCard").hidden = noneToVerify;
+  if (!noneToVerify) setAgencyText("agencyOpenQuestions", openQuestions);
+
   setAgencyText("agencyHandoffBrief", cleanDisplayString(f.agency_handoff_brief), "No handoff summary generated.");
   setAgencyText("agencyNextAction", cleanDisplayString(f.agency_follow_up_recommendation), "Review buyer profile and follow up directly.");
+  if ($("agencyWhatsAppPreview")) {
+    $("agencyWhatsAppPreview").textContent = buildWhatsAppAlertText(report);
+  }
 
   renderExecutiveMood(report);
   renderBuyerExperience(report);
@@ -750,10 +927,10 @@ function displayAgencyReport(report) {
   const successful = checks.filter(x => x === "success").length;
   setAgencyText("agencyQualityChecks", checks.length ? successful + " of " + checks.length + " conversation checks passed" : "Conversation checks not available");
   setAgencyText("agencyAnalysisVersion", report.analysis_version ? "Methodology: " + report.analysis_version : "");
-  const experience=report.buyer_experience;
-  $("agencyAuditSummary").textContent="View Call Quality, Buyer Experience"+
-    (experience?.status==="scored" && Number.isFinite(experience.overall)
-      ? " ("+experience.overall.toFixed(1)+"/5)" : "")+
+  const experience = report.buyer_experience;
+  $("agencyAuditSummary").textContent = "View Call Quality, Buyer Experience" +
+    (experience?.status === "scored" && Number.isFinite(experience.overall)
+      ? " (" + experience.overall.toFixed(1) + "/5)" : "") +
     " & Scoring Rubric";
 
   reportState("ready");
@@ -1071,8 +1248,7 @@ $("copyBriefing").addEventListener("click", async () => {
   try { params=new URLSearchParams(location.search); } catch { return; }
   if(params.get("brief")!=="last-call") return;
   const host=location.hostname.toLowerCase();
-  const onDesignPreview=host==="redesign-v2.leadcentral-website.pages.dev" ||
-    /^[0-9a-f]{8}\.leadcentral-website\.pages\.dev$/.test(host);
+  const onDesignPreview=host.endsWith(".leadcentral-website.pages.dev");
   if(!onDesignPreview) return;
 
   document.body.classList.add("brief-preview-mode");

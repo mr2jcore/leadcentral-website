@@ -8,9 +8,9 @@
   <link rel="canonical" href="https://leadcentral.com/demo">
   <title>Live Buyer Experience | Leadcentral Demo</title>
   <link rel="stylesheet" href="/home.css?v=20261207-v2">
-  <link rel="stylesheet" href="/demo.css?v=20261211-saved-brief1">
+  <link rel="stylesheet" href="/demo.css?v=20261212-exec-light2">
   <script defer src="/app.js?v=20261207-v2"></script>
-  <script defer src="/demo.js?v=20261211-saved-brief1"></script>
+  <script defer src="/demo.js?v=20261212-exec-light2"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -183,13 +183,15 @@
     </section>
 
     <section class="agency-view" id="agencyView" hidden aria-labelledby="agencyViewTitle">
-      <div class="agency-view-heading">
-        <div>
-          <p class="demo-number">STEP 03 · EXECUTIVE AGENCY BRIEF · POST-CALL HANDOFF</p>
-          <h2 id="agencyViewTitle">Back at your agency. Here’s what Sarah uncovered.</h2>
-          <p>See what Sarah captured from this call, what remains unconfirmed and what your agency's human salesperson might do next.</p>
+      <div class="agency-view-topbar">
+        <div class="agency-view-heading">
+          <div>
+            <p class="demo-number">STEP 03 · EXECUTIVE AGENCY BRIEF · POST-CALL HANDOFF</p>
+            <h2 id="agencyViewTitle">Back at your agency. Here’s what Sarah uncovered.</h2>
+            <p>Actionable buyer brief, verified scope, and honest open questions—ready before your closer picks up the phone.</p>
+          </div>
+          <span class="agency-view-marker">BUILT LIVE FROM YOUR CALL</span>
         </div>
-        <span class="agency-view-marker">BUILT LIVE FROM YOUR CALL</span>
       </div>
 
       <div class="agency-analysis-state" id="analysisPending" role="status" aria-live="polite">
@@ -211,25 +213,72 @@
       <div id="analysisReady" hidden>
         <p id="agencyCallNote" class="agency-call-note" hidden role="note"></p>
 
-        <!-- BLOCK 1: a closer's five-second view: opportunity, next action, priority -->
-        <section class="agency-exec-block agency-exec-block-closer" aria-label="Closer overview">
+        <!-- TOP DEAL COMPARISON BAR: Enquired Ad vs. Buyer Reality -->
+        <div class="agency-deal-strip" id="agencyDealStrip" aria-label="Enquired property versus buyer budget">
+          <div class="deal-strip-listing">
+            <div class="deal-strip-thumb" id="agencyListingThumb" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-5.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+            </div>
+            <div class="deal-strip-meta">
+              <span class="deal-strip-kicker">ENQUIRED LISTING</span>
+              <strong id="agencyDealAdPrice">Original listing</strong>
+              <small id="agencyDealAdNote">Public listing context</small>
+            </div>
+          </div>
+
+          <div class="deal-strip-arrow" aria-hidden="true">→</div>
+
+          <div class="deal-strip-budget">
+            <span class="deal-strip-kicker">STATED BUYER BUDGET</span>
+            <strong id="agencyDealBudgetPrimary">Not confirmed</strong>
+            <div id="agencyDealBudgetTags" class="deal-strip-tags"></div>
+          </div>
+
           <div id="agencyUpsideBanner" class="agency-upside-banner" hidden>
             <span class="agency-upside-icon" aria-hidden="true">✓</span>
             <div id="agencyUpsideText"></div>
           </div>
+        </div>
 
+        <!-- BLOCK 1: 5-Second Closer Action & Priority Split -->
+        <section class="agency-exec-block agency-exec-block-closer" aria-label="Closer overview">
           <div class="agency-closer-grid">
             <article class="agency-handoff-card">
               <div class="agency-handoff-head">
                 <div>
-                  <p class="demo-number">YOUR SALES HANDOFF</p>
+                  <p class="demo-number">CLOSER ACTION PLAN</p>
                   <h3>Ready for your closer's callback.</h3>
                 </div>
-                <button type="button" class="outline" id="copyAgencyBrief">Copy CRM / WhatsApp Brief</button>
+                <div class="agency-handoff-controls">
+                  <div class="handoff-view-tabs" role="tablist" aria-label="Handoff format">
+                    <button type="button" class="handoff-tab is-active" id="tabExecBrief" role="tab" aria-selected="true">Executive View</button>
+                    <button type="button" class="handoff-tab" id="tabWhatsAppPreview" role="tab" aria-selected="false">WhatsApp Alert</button>
+                  </div>
+                  <button type="button" class="outline" id="copyAgencyBrief">Copy CRM / WhatsApp Brief</button>
+                </div>
               </div>
-              <p id="agencyHandoffBrief"></p>
-              <div class="agency-next-action"><span>NEXT BEST ACTION</span><p id="agencyNextAction"></p></div>
+
+              <div id="execBriefPane" class="handoff-pane">
+                <div class="agency-next-action">
+                  <span>RECOMMENDED NEXT ACTION</span>
+                  <p id="agencyNextAction"></p>
+                </div>
+                <details class="agency-summary-disclosure">
+                  <summary>Read full call handoff narrative</summary>
+                  <p id="agencyHandoffBrief"></p>
+                </details>
+              </div>
+
+              <div id="whatsAppPane" class="handoff-pane whatsapp-preview-card" hidden>
+                <div class="wa-header">
+                  <span class="wa-dot" aria-hidden="true"></span>
+                  <strong>Leadcentral → Assigned Negotiator</strong>
+                  <span class="wa-time">Instant handoff</span>
+                </div>
+                <pre id="agencyWhatsAppPreview" class="wa-body"></pre>
+              </div>
             </article>
+
             <article class="agency-score-panel" aria-label="Buyer priority">
               <div class="agency-score-head">
                 <div class="agency-score-dial" id="leadScoreDial" aria-label="Lead priority score">
@@ -251,31 +300,38 @@
           </div>
         </section>
 
-        <!-- BLOCK 2: six facts a human agent needs before dialing -->
+        <!-- BLOCK 2: Clean 6-Card Light Bento Buyer Snapshot -->
         <section class="agency-exec-block agency-exec-block-buyer" aria-labelledby="agencySnapshotTitle">
           <div class="agency-buyer-heading">
-            <div><p class="demo-number">THE BUYER SNAPSHOT</p><h3 id="agencySnapshotTitle">Six things your closer needs to know</h3></div>
+            <div>
+              <p class="demo-number">THE BUYER SNAPSHOT</p>
+              <h3 id="agencySnapshotTitle">Six things your closer needs before dialing</h3>
+            </div>
+            <p class="agency-buyer-subnote">Buyer-stated facts &amp; explicit qualifications</p>
           </div>
           <dl class="agency-buyer-facts" id="agencyBuyerFacts"></dl>
           <div class="agency-snapshot-context">
             <div class="agency-property-fit-compact">
-              <strong>Advertised property fit</strong>
-              <span id="agencyPropertyFitStatus"></span>
+              <div class="fit-compact-head">
+                <strong>Advertised listing fit</strong>
+                <span id="agencyPropertyFitStatus" class="fit-status-pill"></span>
+              </div>
               <p id="agencyPropertyFitReason"></p>
             </div>
             <div class="agency-verify-compact" id="agencyVerifyCard" hidden>
-              <strong>Still to verify</strong><p id="agencyOpenQuestions"></p>
+              <strong>Flagged to verify on callback</strong>
+              <p id="agencyOpenQuestions"></p>
             </div>
           </div>
         </section>
 
-        <!-- BLOCK 3: confident next step, with technical details kept on request -->
+        <!-- BLOCK 3: High-Taste Conversion Card + Optional Single QA Drawer -->
         <section class="agency-exec-block agency-exec-block-close" aria-label="Agency next steps and optional quality review">
           <div class="agency-closing-cta">
             <div class="agency-closing-copy">
-              <span class="closing-eyebrow">TURN BUYER CONVERSATIONS INTO SALES INTELLIGENCE</span>
+              <span class="closing-eyebrow">TURN ENQUIRIES INTO CLOSER-READY BRIEFS</span>
               <h3>Want briefs like this landing in your team's WhatsApp &amp; CRM on every portal enquiry?</h3>
-              <p>Give your agents the buyer's priorities, what matters, and the next step—before they call. Let's scope the channels and handoff for your agency.</p>
+              <p>Equip your negotiators with true budget, dealbreakers, and next action before they dial. Let's scope the channels and handoff for your agency.</p>
             </div>
             <div class="agency-closing-buttons">
               <a href="#booking" class="btn btn-closing-primary booking">Book a 15-Min Agency Call →</a>

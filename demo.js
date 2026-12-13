@@ -271,44 +271,33 @@ function prepareVoice(name, listingUrl, data) {
   voiceStatus("Scenario ready (" + selectedLanguage + "). Click Begin buyer conversation and allow microphone access.");
 }
 function voiceError(error) {
-  // Keep the original error category visible. A denied ElevenLabs origin
-  // is NOT a denied browser microphone permission.
+  // Classify failures without exposing raw service diagnostics to visitors.
   const name = typeof error?.name === "string" ? error.name :
     typeof error?.error?.name === "string" ? error.error.name : "";
   const raw = typeof error === "string" ? error :
     [error?.message, error?.error?.message, error?.detail, error?.reason, error?.code]
       .filter(x => typeof x === "string" || typeof x === "number").join(" — ") || "Unknown error";
-  const details = (name ? name + ": " : "") + raw.slice(0, 220);
   if (/origin|allowlist|not authorized|unauthorized|forbidden|403|401/i.test(raw))
-    return "Sarah rejected this website origin or voice authorization. Check the exact preview hostname in ElevenLabs. " + details;
+    return "Leadcentral couldn’t authorise the call. Please reload the page and try again.";
   if (/NotAllowedError|PermissionDeniedError|SecurityError/i.test(name) ||
       /microphone (?:access |permission )?(?:was )?(?:blocked|denied)/i.test(raw))
-    return "The browser or operating system denied microphone access. Check Windows microphone privacy and your selected input device. " + details;
+    return "Allow microphone access in your browser and device settings, then try again.";
   if (/NotReadableError|TrackStartError|AbortError/i.test(name) ||
       /could not start (?:audio|video)|device (?:in use|busy)|failed to start audio/i.test(raw))
-    return "Chrome can see the microphone but could not start it. Close other apps using your Logitech BRIO microphone, then retry. " + details;
+    return "Your microphone couldn’t start. Close other apps using it and try again.";
   if (/NotFoundError|DevicesNotFoundError|OverconstrainedError/i.test(name))
-    return "No usable microphone was found. Select a connected microphone in Chrome's site settings. " + details;
+    return "Select a connected microphone in your browser settings and try again.";
   if (/quota|credit|balance|usage limit|payment|subscription|exceeded/i.test(raw))
-    return "ElevenLabs reports a possible capacity or credit limit. " + details;
+    return "The Leadcentral voice demo is temporarily unavailable. Please try again later.";
   if (/module|fetch|network|load|cors|import|websocket|connection/i.test(raw))
-    return "Sarah's voice connection failed; microphone permission may be fine. " + details;
-  return "Voice connection issue: " + details;
+    return "We couldn’t connect to Sarah. Check your internet connection and try again.";
+  return "Leadcentral couldn’t start the call. Please try again.";
 }
 function disconnectInfo(details) {
   const reason = typeof details === "string" ? details : details?.reason;
-  const closeCode = details?.closeCode ?? details?.code;
-  const closeReason = typeof details?.closeReason === "string" ? details.closeReason :
-    typeof details?.message === "string" ? details.message : "";
-  let prefix = "Voice session disconnected.";
-  if (reason === "user") prefix = "Call ended.";
-  else if (reason === "agent") prefix = "Sarah concluded the call.";
-  else if (reason === "error") prefix = "Voice connection closed with an error.";
-  const metadata = [
-    closeCode != null ? "code " + String(closeCode).slice(0, 12) : "",
-    closeReason ? closeReason.slice(0, 180) : ""
-  ].filter(Boolean).join(" — ");
-  return prefix + (metadata ? " (" + metadata + ")" : "");
+  if (reason === "user") return "Call ended.";
+  if (reason === "agent") return "Sarah concluded the call.";
+  return "The call disconnected. Please try again.";
 }
 
 /* Executive Agency Brief Formatting & Humanizers (Eliminates developer snake_case & raw math) */
@@ -1153,7 +1142,7 @@ async function startVoice() {
           voiceStatus("Call ended. Building your executive Agency Brief…");
           showAgencyAfterCall(activeCallId, reportCredential);
         } else {
-          voiceStatus(connectionError ? "Connection error: " + connectionError : reason, true);
+          voiceStatus(connectionError || reason, true);
         }
       },
       onModeChange: mode => {
@@ -1164,7 +1153,7 @@ async function startVoice() {
       onError: error => {
         if (attempt !== activeAttempt) return;
         connectionError = voiceError(error);
-        voiceStatus("Voice connection issue: " + connectionError, true);
+        voiceStatus(connectionError, true);
       },
     });
     if (attempt !== activeAttempt || disconnectedDuringSetup) {

@@ -185,3 +185,8 @@ blockquote{border-left:3px solid var(--blue);padding:8px 14px;margin:10px 0;back
 }
 @media(max-width:425px){.intro h1 strong{display:block;margin-left:0}}
 @media(max-width:370px){.sample-pill strong{font-size:12px}.sample-pill{padding:9px 5px}.sample-pill .icon:first-child{width:20px}.agency-view,.choose{padding:13px}.setup{overflow-wrap:anywhere}}
+
+.demo-data{margin:-10px 0 16px 28px;font-size:13px;color:var(--muted)}
+.demo-data summary{width:fit-content;padding:3px 0;color:var(--blue);gap:8px}
+.demo-data summary:after{font-size:18px}
+.demo-data p{margin:6px 0 0;line-height:1.55}
